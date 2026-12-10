@@ -10,12 +10,12 @@ MyRoutine es una aplicación multiplataforma (web, escritorio y móvil) que perm
 |---|---|---|---|---|
 | RF-01 | Registro de usuario | El sistema debe permitir que un usuario se registre con nombre, correo y contraseña. | Alta | Todos |
 | RF-02 | Inicio de sesión | El sistema debe permitir iniciar sesión con correo y contraseña. | Alta | Todos |
-| RF-03 | Gestión de tareas | El sistema debe permitir crear, consultar, editar y eliminar tareas con título, descripción, fecha, hora y prioridad. | Alta | Todos |
-| RF-04 | Gestión de rutinas | El sistema debe permitir crear, consultar, editar y eliminar rutinas compuestas por un conjunto de tareas y los días de la semana en que se repiten. | Alta | Todos |
+| RF-03 | Gestión de tareas | El sistema debe permitir crear, consultar, editar y eliminar tareas con título, descripción opcional, fecha, hora opcional y prioridad (baja, media o alta). | Alta | Todos |
+| RF-04 | Gestión de rutinas | El sistema debe permitir crear, consultar, editar y eliminar rutinas que agrupan un conjunto de tareas y los días de la semana en que se repiten; en esos días el cliente muestra las tareas de la rutina. | Alta | Todos |
 | RF-05 | Gestión de horarios | El sistema debe permitir registrar, consultar y eliminar bloques de horario con día, hora de inicio, hora de fin y actividad. | Media | Todos |
 | RF-06 | Marcar tarea completada | El sistema debe permitir marcar una tarea como completada y reflejar el cambio en todos los entornos. | Alta | Todos |
-| RF-07 | Recordatorios | El sistema debe notificar al usuario las tareas que comienzan en los próximos 15 minutos. | Media | Escritorio, Móvil |
-| RF-08 | Progreso diario | El sistema debe mostrar el número y el porcentaje de tareas completadas en el día. | Baja | Todos |
+| RF-07 | Recordatorios | El cliente de escritorio y el cliente móvil deben generar una notificación local 15 minutos antes de la fecha y hora de cada tarea pendiente. | Media | Escritorio, Móvil |
+| RF-08 | Progreso diario | El sistema debe calcular y mostrar el total de tareas del día, las completadas y el porcentaje de avance. | Baja | Todos |
 
 ## 3. Requisitos no funcionales (RNF)
 
@@ -26,7 +26,7 @@ MyRoutine es una aplicación multiplataforma (web, escritorio y móvil) que perm
 | RNF-03 | Rendimiento | La API responde de forma ágil en condiciones normales de uso. | Tiempo de respuesta menor a 500 ms en el 95 % de las peticiones. |
 | RNF-04 | Usabilidad | Las operaciones frecuentes se realizan con pocas interacciones. | Crear una tarea requiere como máximo 3 pasos desde la pantalla principal. |
 | RNF-05 | Mantenibilidad | El código se organiza en capas con responsabilidades separadas. | Cambiar el motor de base de datos solo afecta la capa de acceso a datos. |
-| RNF-06 | Disponibilidad | El servicio permanece accesible durante el periodo de uso. | Disponibilidad mínima del 99 % mensual en el entorno desplegado. |
+| RNF-06 | Disponibilidad | El servicio permanece accesible durante el periodo de evaluación y la demostración, desplegado en un plan gratuito de hosting. | El endpoint `/api/salud` responde durante todo el periodo de evaluación; el servicio se reinicia automáticamente ante fallos. |
 
 ## 4. Restricciones
 

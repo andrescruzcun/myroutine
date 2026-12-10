@@ -8,6 +8,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+}
+
 model Usuario {
   id         Int       @id @default(autoincrement())
   nombre     String
@@ -20,33 +26,34 @@ model Usuario {
 }
 
 model Tarea {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   titulo      String
   descripcion String?
-  fecha       DateTime
-  prioridad   String   @default("media")
-  completada  Boolean  @default(false)
+  fecha       DateTime  @db.Date
+  hora        String?   // Formato HH:mm
+  prioridad   Prioridad @default(MEDIA)
+  completada  Boolean   @default(false)
   usuarioId   Int
-  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   rutinaId    Int?
-  rutina      Rutina?  @relation(fields: [rutinaId], references: [id])
+  rutina      Rutina?   @relation(fields: [rutinaId], references: [id], onDelete: SetNull)
 }
 
 model Rutina {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   nombre    String
-  dias      String[]
+  dias      String[] // LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO
   usuarioId Int
-  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   tareas    Tarea[]
 }
 
 model Horario {
   id         Int     @id @default(autoincrement())
-  dia        String
-  horaInicio String
-  horaFin    String
+  dia        String  // LUNES … DOMINGO
+  horaInicio String  // Formato HH:mm
+  horaFin    String  // Formato HH:mm
   actividad  String
   usuarioId  Int
-  usuario    Usuario @relation(fields: [usuarioId], references: [id])
+  usuario    Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 }

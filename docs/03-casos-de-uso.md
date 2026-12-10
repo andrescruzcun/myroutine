@@ -72,10 +72,32 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 5. El sistema muestra la tarea en la lista.
 
 **Flujos alternos**
-- 4a. Faltan datos obligatorios: el sistema muestra un mensaje y vuelve al paso 3.
+- 4a. Faltan datos obligatorios (título o fecha): el sistema muestra un mensaje y vuelve al paso 3.
 
 **Excepciones**
 - E1. Sin conexión con el servidor: el sistema informa que no se pudo guardar la tarea.
+
+### CU-04 · Editar o eliminar tarea
+
+| Campo | Detalle |
+|---|---|
+| Actor principal | Usuario registrado |
+| Precondiciones | El usuario inició sesión y la tarea le pertenece. |
+| Postcondiciones | La tarea queda modificada o eliminada en los tres entornos. |
+| Requisitos | RF-03 |
+
+**Flujo principal**
+1. El usuario selecciona una tarea de la lista.
+2. El sistema muestra el detalle de la tarea.
+3. El usuario modifica los datos y confirma.
+4. El sistema valida los datos y guarda los cambios.
+
+**Flujos alternos**
+- 3a. El usuario selecciona "Eliminar": el sistema solicita confirmación y elimina la tarea.
+- 4a. Datos inválidos: el sistema muestra un mensaje y vuelve al paso 3.
+
+**Excepciones**
+- E1. La tarea pertenece a otro usuario: el sistema rechaza la operación.
 
 ### CU-05 · Marcar tarea completada
 
@@ -83,13 +105,13 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 |---|---|
 | Actor principal | Usuario registrado |
 | Precondiciones | El usuario inició sesión y tiene al menos una tarea pendiente. |
-| Postcondiciones | La tarea queda marcada como completada y el progreso diario se actualiza. |
-| Requisitos | RF-06, RF-08 |
+| Postcondiciones | La tarea queda marcada como completada en los tres entornos. |
+| Requisitos | RF-06 |
 
 **Flujo principal**
 1. El usuario selecciona una tarea pendiente y la marca como completada.
 2. El sistema actualiza el estado de la tarea.
-3. El sistema recalcula y muestra el progreso diario.
+3. El cliente muestra la tarea como completada.
 
 ### CU-06 · Gestionar rutina
 
@@ -103,8 +125,65 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 **Flujo principal**
 1. El usuario abre la sección "Rutinas" y selecciona "Nueva rutina".
 2. El usuario indica el nombre, los días de la semana y las tareas que la componen.
-3. El sistema valida y guarda la rutina.
-4. El sistema genera las tareas correspondientes en los días indicados.
+3. El sistema valida y guarda la rutina con sus tareas asociadas.
+4. En los días indicados, el cliente muestra las tareas de la rutina junto con las tareas del día.
 
 **Flujos alternos**
 - 1a. El usuario selecciona una rutina existente para editarla o eliminarla.
+
+### CU-07 · Gestionar horario
+
+| Campo | Detalle |
+|---|---|
+| Actor principal | Usuario registrado |
+| Precondiciones | El usuario inició sesión. |
+| Postcondiciones | El bloque de horario queda registrado o eliminado. |
+| Requisitos | RF-05 |
+
+**Flujo principal**
+1. El usuario abre la sección "Horario" y selecciona "Nuevo bloque".
+2. El usuario indica el día, la hora de inicio, la hora de fin y la actividad.
+3. El sistema valida que la hora de fin sea posterior a la de inicio y guarda el bloque.
+4. El cliente muestra el horario semanal actualizado.
+
+**Flujos alternos**
+- 1a. El usuario selecciona un bloque existente y lo elimina.
+- 3a. Horas inválidas: el sistema muestra un mensaje y vuelve al paso 2.
+
+### CU-08 · Recibir recordatorio
+
+| Campo | Detalle |
+|---|---|
+| Actor principal | Servicio de notificaciones |
+| Actor secundario | Usuario registrado |
+| Precondiciones | El usuario inició sesión en el cliente de escritorio o móvil y tiene tareas pendientes con hora. |
+| Postcondiciones | El usuario recibe la notificación en su dispositivo. |
+| Requisitos | RF-07 |
+
+**Flujo principal**
+1. El cliente obtiene las tareas pendientes del usuario desde la API.
+2. El cliente programa una notificación local 15 minutos antes de la fecha y hora de cada tarea.
+3. El servicio de notificaciones del dispositivo muestra el recordatorio en el momento programado.
+4. El usuario selecciona la notificación y el cliente abre el detalle de la tarea.
+
+**Flujos alternos**
+- 1a. La tarea no tiene hora: no se programa recordatorio.
+- 2a. La tarea se modifica, se completa o se elimina: el cliente reprograma o cancela la notificación.
+
+### CU-09 · Consultar progreso diario
+
+| Campo | Detalle |
+|---|---|
+| Actor principal | Usuario registrado |
+| Precondiciones | El usuario inició sesión. |
+| Postcondiciones | El cliente muestra el avance del día seleccionado. |
+| Requisitos | RF-08 |
+
+**Flujo principal**
+1. El usuario abre la vista de progreso.
+2. El cliente solicita el progreso de la fecha a la API.
+3. El sistema calcula el total de tareas, las completadas y el porcentaje de avance.
+4. El cliente muestra el resultado.
+
+**Flujos alternos**
+- 3a. No hay tareas en la fecha: el sistema responde con total cero y porcentaje cero.

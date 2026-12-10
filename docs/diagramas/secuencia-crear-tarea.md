@@ -15,7 +15,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     U->>C: Completa el formulario y confirma
-    C->>M: POST /api/tareas<br/>Authorization: Bearer token
+    C->>M: POST /api/tareas { titulo, fecha, hora, prioridad }<br/>Authorization: Bearer token
     M->>M: jwt.verify(token)
 
     alt Token inválido o ausente
@@ -35,6 +35,9 @@ sequenceDiagram
             S-->>CT: Tarea
             CT-->>C: 201 Created { Tarea }
             C-->>U: Muestra la tarea en la lista
+            opt Cliente de escritorio o móvil y tarea con hora
+                C->>C: Programa notificación local 15 min antes
+            end
         else Faltan datos obligatorios
             S-->>CT: Error de validación
             CT-->>C: 400 Bad Request { error }

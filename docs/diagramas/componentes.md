@@ -9,6 +9,9 @@ flowchart TB
         WEB["Cliente web<br/>React"]
         ESC["Cliente de escritorio<br/>Electron"]
         MOV["Cliente móvil<br/>React Native"]
+        NOT["Notificaciones locales<br/>recordatorios 15 min antes"]
+        ESC --- NOT
+        MOV --- NOT
     end
 
     subgraph API["API REST · Node.js + Express"]
@@ -28,7 +31,7 @@ flowchart TB
             direction LR
             S1["AuthService"]
             S2["UsuarioService"]
-            S3["TareaService"]
+            S3["TareaService<br/>incluye progreso diario"]
             S4["RutinaService"]
             S5["HorarioService"]
         end

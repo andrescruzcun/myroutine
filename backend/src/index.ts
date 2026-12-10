@@ -1,7 +1,10 @@
 // Punto de entrada del backend de MyRoutine.
+import 'dotenv/config';
+import cors from 'cors';
 import express from 'express';
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 // Verificación de estado del servicio
