@@ -6,11 +6,11 @@ La arquitectura se describe con el modelo de 4+1 vistas de Kruchten, que permite
 
 | Vista | Pregunta que responde | Diagrama |
 |---|---|---|
-| Lógica | ¿Qué entidades y responsabilidades tiene el sistema? | Diagrama de clases / modelo de dominio |
-| Desarrollo | ¿Cómo se organiza el código en módulos y paquetes? | Diagrama de paquetes / componentes |
-| Procesos | ¿Cómo interactúan los componentes en ejecución? | Diagramas de secuencia |
-| Física | ¿Dónde se despliega cada parte? | Diagrama de despliegue |
-| Escenarios (+1) | ¿Qué casos de uso validan la arquitectura? | Casos de uso ([03-casos-de-uso.md](03-casos-de-uso.md)) |
+| Lógica | ¿Qué entidades y responsabilidades tiene el sistema? | [Clases](diagramas/clases.md), [modelo entidad-relación](diagramas/modelo-er.md) |
+| Desarrollo | ¿Cómo se organiza el código en módulos y paquetes? | [Componentes](diagramas/componentes.md), [paquetes](diagramas/paquetes.md) |
+| Procesos | ¿Cómo interactúan los componentes en ejecución? | [Secuencia: inicio de sesión](diagramas/secuencia-login.md), [secuencia: crear tarea](diagramas/secuencia-crear-tarea.md) |
+| Física | ¿Dónde se despliega cada parte? | [Despliegue](diagramas/despliegue.md) |
+| Escenarios (+1) | ¿Qué casos de uso validan la arquitectura? | [Casos de uso](diagramas/casos-de-uso.md) |
 
 ## 2. Estilo arquitectónico: cliente-servidor por capas
 
@@ -80,7 +80,11 @@ Regla de dependencia: cada capa solo conoce a la capa inmediatamente inferior.
 
 ### 3.2 Diagramas
 
-Ver [diagramas](diagramas/).
+- [Componentes](diagramas/componentes.md)
+- [Paquetes](diagramas/paquetes.md)
+- [Despliegue](diagramas/despliegue.md)
+- [Secuencia: inicio de sesión](diagramas/secuencia-login.md)
+- [Secuencia: crear tarea](diagramas/secuencia-crear-tarea.md)
 
 ## 4. Decisiones de arquitectura (ADR)
 
