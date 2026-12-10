@@ -21,8 +21,9 @@ erDiagram
         int id PK
         string titulo
         string descripcion "opcional"
-        datetime fecha
-        string prioridad "por defecto: media"
+        date fecha
+        string hora "HH:mm, opcional"
+        Prioridad prioridad "BAJA, MEDIA o ALTA; por defecto MEDIA"
         boolean completada "por defecto: false"
         int usuarioId FK
         int rutinaId FK "opcional"

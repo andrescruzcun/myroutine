@@ -18,10 +18,18 @@ classDiagram
         +Int id
         +String titulo
         +String descripcion
-        +DateTime fecha
-        +String prioridad
+        +Date fecha
+        +String hora
+        +Prioridad prioridad
         +Boolean completada
         +completar()
+    }
+
+    class Prioridad {
+        <<enumeration>>
+        BAJA
+        MEDIA
+        ALTA
     }
 
     class Rutina {
@@ -42,4 +50,5 @@ classDiagram
     Usuario "1" --> "0..*" Rutina : define
     Usuario "1" --> "0..*" Horario : organiza
     Rutina "0..1" o-- "0..*" Tarea : agrupa
+    Tarea ..> Prioridad
 ```

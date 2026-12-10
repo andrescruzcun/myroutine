@@ -7,9 +7,9 @@ El sistema sigue una arquitectura **cliente-servidor por capas**: un único back
 ## Integrantes
 
 - Andres Cruz
-- Juan
+- Juan Penagos
 - Daniela Velasquez
-- Katheryn
+- Katheryn Rojas
 
 ## Estructura del repositorio
 
@@ -20,7 +20,7 @@ myroutine/
 ├── escritorio/   Cliente de escritorio (Electron, genera .exe)
 ├── movil/        Cliente móvil (React Native, genera .apk)
 ├── database/     Scripts SQL de la base de datos (PostgreSQL)
-└── docs/         Análisis, diseño y diagramas (insumo del documento IEEE)
+└── docs/         Análisis, diseño y diagramas
 ```
 
 ## Tecnologías
@@ -72,7 +72,3 @@ Los instaladores se publican en la sección [Releases](https://github.com/andres
 - [Arquitectura](docs/04-arquitectura.md)
 - [API](docs/05-api.md)
 - [Diagramas](docs/diagramas/)
-
-## Fecha de entrega
-
-3 de enero de 2027.

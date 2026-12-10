@@ -22,9 +22,11 @@ prisma/
 ```bash
 cd backend
 npm install
-cp .env.example .env    # editar DATABASE_URL y JWT_SECRET
+cp .env.example .env
 npx prisma migrate dev
 npm run dev
 ```
+
+Las variables `DATABASE_URL`, `JWT_SECRET` y `JWT_EXPIRES_IN` se definen en `.env`.
 
 La API queda disponible en `http://localhost:3000/api`. El endpoint `GET /api/salud` permite verificar que el servicio está activo.

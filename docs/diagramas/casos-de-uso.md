@@ -33,5 +33,4 @@ flowchart LR
     CU08 --- U
 
     CU06 -. "«include»" .-> CU03
-    CU05 -. "«include»" .-> CU09
 ```
