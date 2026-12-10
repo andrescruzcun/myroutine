@@ -1,48 +1,40 @@
 # 01 · Requisitos
 
-> **Responsable:** Juan
-> **Alimenta en el documento IEEE:** 1.4 Contextualización (condiciones técnicas) y 2.1 Modelo arquitectónico (justificación frente a requisitos).
-
 ## 1. Alcance del sistema
 
-_Describe en un párrafo qué hace MyRoutine y qué queda fuera del alcance._
+MyRoutine es una aplicación multiplataforma (web, escritorio y móvil) que permite a una persona organizar su día a día mediante tareas, rutinas recurrentes y bloques de horario. Toda la información se almacena en un servidor central, de modo que el usuario encuentra los mismos datos en cualquier entorno. Quedan fuera del alcance de esta versión el trabajo colaborativo entre usuarios, el modo sin conexión y la integración con calendarios externos.
 
 ## 2. Requisitos funcionales (RF)
 
-Cada requisito debe ser verificable. Usa el formato "El sistema debe…".
-
-| ID | Nombre | Descripción | Prioridad (Alta/Media/Baja) | Entorno (Web/Escritorio/Móvil/Todos) |
+| ID | Nombre | Descripción | Prioridad | Entorno |
 |---|---|---|---|---|
 | RF-01 | Registro de usuario | El sistema debe permitir que un usuario se registre con nombre, correo y contraseña. | Alta | Todos |
 | RF-02 | Inicio de sesión | El sistema debe permitir iniciar sesión con correo y contraseña. | Alta | Todos |
-| RF-03 | Gestión de tareas | El sistema debe permitir crear, consultar, editar y eliminar tareas. | Alta | Todos |
-| RF-04 | Gestión de rutinas | _…_ | | |
-| RF-05 | Gestión de horarios | _…_ | | |
-| RF-06 | Marcar tarea completada | _…_ | | |
-| RF-07 | Recordatorios / notificaciones | _…_ | | |
-| RF-08 | Resumen o progreso diario | _…_ | | |
-
-_Los RF-01 a RF-03 son ejemplos de redacción; ajústalos y completa la tabla._
+| RF-03 | Gestión de tareas | El sistema debe permitir crear, consultar, editar y eliminar tareas con título, descripción, fecha, hora y prioridad. | Alta | Todos |
+| RF-04 | Gestión de rutinas | El sistema debe permitir crear, consultar, editar y eliminar rutinas compuestas por un conjunto de tareas y los días de la semana en que se repiten. | Alta | Todos |
+| RF-05 | Gestión de horarios | El sistema debe permitir registrar, consultar y eliminar bloques de horario con día, hora de inicio, hora de fin y actividad. | Media | Todos |
+| RF-06 | Marcar tarea completada | El sistema debe permitir marcar una tarea como completada y reflejar el cambio en todos los entornos. | Alta | Todos |
+| RF-07 | Recordatorios | El sistema debe notificar al usuario las tareas que comienzan en los próximos 15 minutos. | Media | Escritorio, Móvil |
+| RF-08 | Progreso diario | El sistema debe mostrar el número y el porcentaje de tareas completadas en el día. | Baja | Todos |
 
 ## 3. Requisitos no funcionales (RNF)
 
-Agrúpalos por atributo de calidad. Cada uno debe tener una métrica o criterio medible.
-
-| ID | Atributo de calidad | Descripción | Métrica / criterio de aceptación |
+| ID | Atributo de calidad | Descripción | Criterio de aceptación |
 |---|---|---|---|
-| RNF-01 | Portabilidad | El sistema debe funcionar en web, escritorio (Windows) y móvil (Android). | Los tres clientes consumen la misma API. |
-| RNF-02 | Seguridad | Las contraseñas deben almacenarse cifradas y las peticiones autenticadas con token. | Hash bcrypt; JWT en cada petición protegida. |
-| RNF-03 | Rendimiento | _…_ | Ej.: respuesta de la API menor a 500 ms en el 95 % de las peticiones. |
-| RNF-04 | Usabilidad | _…_ | |
-| RNF-05 | Mantenibilidad | _…_ | |
-| RNF-06 | Disponibilidad | _…_ | |
+| RNF-01 | Portabilidad | El sistema debe funcionar en web, escritorio (Windows) y móvil (Android). | Los tres clientes consumen la misma API REST. |
+| RNF-02 | Seguridad | Las contraseñas se almacenan cifradas y las peticiones protegidas se autentican con token. | Hash bcrypt; JWT con expiración en cada petición protegida. |
+| RNF-03 | Rendimiento | La API responde de forma ágil en condiciones normales de uso. | Tiempo de respuesta menor a 500 ms en el 95 % de las peticiones. |
+| RNF-04 | Usabilidad | Las operaciones frecuentes se realizan con pocas interacciones. | Crear una tarea requiere como máximo 3 pasos desde la pantalla principal. |
+| RNF-05 | Mantenibilidad | El código se organiza en capas con responsabilidades separadas. | Cambiar el motor de base de datos solo afecta la capa de acceso a datos. |
+| RNF-06 | Disponibilidad | El servicio permanece accesible durante el periodo de uso. | Disponibilidad mínima del 99 % mensual en el entorno desplegado. |
 
 ## 4. Restricciones
 
 - Fecha de entrega: 3 de enero de 2027.
-- Tecnologías: Node.js, Express, PostgreSQL, React, Electron, React Native.
-- _Otras restricciones (equipo, tiempo, costo cero, etc.)._
+- Tecnologías: Node.js, Express, PostgreSQL, React, Electron y React Native.
+- Uso exclusivo de herramientas y servicios gratuitos.
 
 ## 5. Supuestos
 
-- _Ej.: el usuario tiene conexión a internet para sincronizar._
+- El usuario cuenta con conexión a internet para sincronizar su información entre entornos.
+- Cada cuenta es de uso personal: un usuario solo accede a sus propios datos.

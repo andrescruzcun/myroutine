@@ -6,12 +6,10 @@ El sistema sigue una arquitectura **cliente-servidor por capas**: un único back
 
 ## Integrantes
 
-| Integrante | Responsabilidad |
-|---|---|
-| Andres Cruz | Backend, API, arquitectura y diagramas |
-| Juan | Requisitos funcionales y no funcionales |
-| Daniela Velasquez | Actores y roles |
-| Katheryn | Casos de uso |
+- Andres Cruz
+- Juan
+- Daniela Velasquez
+- Katheryn
 
 ## Estructura del repositorio
 
@@ -45,8 +43,6 @@ myroutine/
 
 ## Instalación
 
-> Las instrucciones se completarán a medida que se implemente cada entorno.
-
 1. Clonar el repositorio
    ```bash
    git clone https://github.com/andrescruzcun/myroutine.git
@@ -61,11 +57,12 @@ myroutine/
 
 ## Ejecutables
 
-| Entorno | Archivo | Enlace |
-|---|---|---|
-| Escritorio | `MyRoutine-Setup.exe` | _Pendiente (Releases)_ |
-| Móvil | `MyRoutine.apk` | _Pendiente (Releases)_ |
-| Web | — | _Pendiente (URL de despliegue)_ |
+Los instaladores se publican en la sección [Releases](https://github.com/andrescruzcun/myroutine/releases) del repositorio:
+
+| Entorno | Archivo |
+|---|---|
+| Escritorio (Windows) | `MyRoutine-Setup.exe` |
+| Móvil (Android) | `MyRoutine.apk` |
 
 ## Documentación
 
@@ -75,10 +72,6 @@ myroutine/
 - [Arquitectura](docs/04-arquitectura.md)
 - [API](docs/05-api.md)
 - [Diagramas](docs/diagramas/)
-
-## Video de sustentación
-
-_Pendiente (enlace al video, máximo 5 minutos)._
 
 ## Fecha de entrega
 

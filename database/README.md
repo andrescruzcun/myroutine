@@ -1,14 +1,14 @@
 # Base de datos
 
-PostgreSQL. Los scripts SQL se entregan aquí además de las migraciones de Prisma (`backend/prisma`).
+Motor PostgreSQL. El esquema se versiona con las migraciones de Prisma (`backend/prisma`) y se entrega también como scripts SQL.
 
 | Script | Propósito |
 |---|---|
-| `scripts/01-crear-bd.sql` | Crear la base de datos y el usuario |
-| `scripts/02-esquema.sql` | Tablas (se puede generar con `npx prisma migrate diff`) |
-| `scripts/03-datos-prueba.sql` | Datos de ejemplo para la demo |
+| `scripts/01-crear-bd.sql` | Creación de la base de datos y del usuario |
+| `scripts/02-esquema.sql` | Creación de tablas, generado a partir del esquema de Prisma |
+| `scripts/03-datos-prueba.sql` | Datos de ejemplo |
 
-## Crear la base
+## Creación de la base de datos
 
 ```bash
 psql -U postgres -f scripts/01-crear-bd.sql

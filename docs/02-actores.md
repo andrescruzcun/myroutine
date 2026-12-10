@@ -1,31 +1,31 @@
 # 02 · Actores
 
-> **Responsable:** Daniela Velasquez
-> **Alimenta en el documento IEEE:** 1.4 Contextualización (usuarios/actores y contexto operativo).
-
 ## 1. Usuarios objetivo
 
-_¿Quién usará MyRoutine? (estudiantes, trabajadores, personas que quieren organizar su día…). Describe su perfil, necesidades y nivel técnico._
+MyRoutine está dirigida a estudiantes y trabajadores que necesitan organizar sus actividades diarias y mantener hábitos recurrentes. Se trata de usuarios con conocimientos básicos de tecnología, familiarizados con aplicaciones web y móviles, que alternan entre el computador y el teléfono a lo largo del día.
 
 ## 2. Actores del sistema
 
-| Actor | Tipo (Humano/Sistema) | Descripción | Entornos que usa |
+| Actor | Tipo | Descripción | Entornos |
 |---|---|---|---|
 | Visitante | Humano | Persona no registrada; solo puede registrarse o iniciar sesión. | Todos |
-| Usuario registrado | Humano | Gestiona sus tareas, rutinas y horarios. | Todos |
-| Administrador | Humano | _¿Existe? ¿Qué puede hacer?_ | _…_ |
-| Servicio de notificaciones | Sistema | _Envía recordatorios (si aplica)._ | Móvil / Escritorio |
+| Usuario registrado | Humano | Gestiona sus tareas, rutinas y horarios, y consulta su progreso diario. | Todos |
+| Servicio de notificaciones | Sistema | Servicio del dispositivo que muestra los recordatorios de tareas próximas. | Escritorio, Móvil |
 
 ## 3. Roles y permisos
 
-| Funcionalidad | Visitante | Usuario | Administrador |
-|---|---|---|---|
-| Registrarse | ✔ | | |
-| Iniciar sesión | ✔ | | |
-| Gestionar tareas propias | | ✔ | |
-| Gestionar rutinas propias | | ✔ | |
-| _…_ | | | |
+| Funcionalidad | Visitante | Usuario registrado |
+|---|---|---|
+| Registrarse | ✔ | |
+| Iniciar sesión | ✔ | |
+| Gestionar tareas propias | | ✔ |
+| Gestionar rutinas propias | | ✔ |
+| Gestionar horarios propios | | ✔ |
+| Consultar progreso diario | | ✔ |
+| Recibir recordatorios | | ✔ |
 
 ## 4. Contexto operativo
 
-_¿Dónde y cuándo se usa cada entorno? Ej.: web desde el computador de la universidad, escritorio en el PC personal, móvil durante el día para revisar pendientes._
+- **Web:** acceso desde cualquier navegador, por ejemplo en equipos de la universidad o del trabajo, sin instalación.
+- **Escritorio:** uso en el computador personal (Windows) durante la jornada, con recordatorios del sistema operativo.
+- **Móvil:** consulta rápida de pendientes y marcado de tareas completadas durante el día, con notificaciones en el teléfono.

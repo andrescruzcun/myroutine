@@ -1,15 +1,25 @@
 # Cliente móvil
 
-React Native (sugerido: Expo). Genera el `.apk` para Android.
+Aplicación para Android construida con React Native y Expo. Consume la misma API REST que los demás clientes.
 
-## Crear el proyecto (pendiente)
+## Instalación y ejecución
 
 ```bash
 cd movil
-npx create-expo-app@latest .
+npm install
 npx expo start
 ```
 
-Para generar el `.apk`: `eas build -p android --profile preview` (o `npx expo run:android` y compilar con Gradle).
+La aplicación se abre en un emulador de Android o en un dispositivo con Expo Go.
 
-Nota: en el emulador de Android, `localhost` del PC es `http://10.0.2.2:3000/api`.
+## Configuración
+
+Desde el emulador de Android, el `localhost` del equipo de desarrollo corresponde a `http://10.0.2.2:3000/api`.
+
+## Generación del APK
+
+```bash
+eas build -p android --profile preview
+```
+
+El archivo `MyRoutine.apk` se publica en la sección Releases del repositorio.

@@ -1,14 +1,14 @@
 # Diagramas
 
-Guardar aquí el archivo fuente (`.drawio` o `.md` con Mermaid) **y** una exportación `.png` de cada diagrama, para poder insertarlo en el documento IEEE.
+Cada diagrama se conserva en su formato fuente (`.drawio`) junto con su exportación en `.png`.
 
-| Diagrama | Archivo | Vista 4+1 | Estado |
-|---|---|---|---|
-| Casos de uso | `casos-de-uso.drawio` | Escenarios | Pendiente |
-| Clases / dominio | `clases.drawio` | Lógica | Pendiente |
-| Componentes | `componentes.drawio` | Desarrollo | Pendiente |
-| Paquetes | `paquetes.drawio` | Desarrollo | Pendiente |
-| Secuencia: login | `secuencia-login.drawio` | Procesos | Pendiente |
-| Secuencia: crear tarea | `secuencia-crear-tarea.drawio` | Procesos | Pendiente |
-| Despliegue | `despliegue.drawio` | Física | Pendiente |
-| Modelo entidad-relación | `modelo-er.drawio` | Lógica (datos) | Pendiente |
+| Diagrama | Vista 4+1 | Archivo |
+|---|---|---|
+| Casos de uso | Escenarios | `casos-de-uso.drawio` |
+| Clases / dominio | Lógica | `clases.drawio` |
+| Modelo entidad-relación | Lógica (datos) | `modelo-er.drawio` |
+| Componentes | Desarrollo | `componentes.drawio` |
+| Paquetes | Desarrollo | `paquetes.drawio` |
+| Secuencia: inicio de sesión | Procesos | `secuencia-login.drawio` |
+| Secuencia: crear tarea | Procesos | `secuencia-crear-tarea.drawio` |
+| Despliegue | Física | `despliegue.drawio` |

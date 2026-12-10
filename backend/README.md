@@ -17,12 +17,14 @@ prisma/
 └── schema.prisma   Modelo de datos
 ```
 
-## Instalación (pendiente de completar)
+## Instalación y ejecución
 
 ```bash
 cd backend
 npm install
 cp .env.example .env    # editar DATABASE_URL y JWT_SECRET
 npx prisma migrate dev
-npm run dev             # http://localhost:3000/api/salud
+npm run dev
 ```
+
+La API queda disponible en `http://localhost:3000/api`. El endpoint `GET /api/salud` permite verificar que el servicio está activo.
