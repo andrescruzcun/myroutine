@@ -1,18 +1,17 @@
 # Documentación de MyRoutine
 
-Etapa 1 (análisis y diseño), trabajada en grupo. Cada archivo indica su responsable y a qué sección del documento IEEE alimenta.
+Documentación de análisis y diseño del sistema.
 
-| Archivo | Responsable | Sección IEEE |
-|---|---|---|
-| [01-requisitos.md](01-requisitos.md) | Juan | 1.4, 2.1 |
-| [02-actores.md](02-actores.md) | Daniela Velasquez | 1.4 |
-| [03-casos-de-uso.md](03-casos-de-uso.md) | Katheryn | 2.1, 2.3 |
-| [04-arquitectura.md](04-arquitectura.md) | Andres | 2.1, 2.2, 2.3 |
-| [05-api.md](05-api.md) | Andres | 2.3, 2.4 |
-| [diagramas/](diagramas/) | Andres | 2.3 |
+| Documento | Contenido |
+|---|---|
+| [01-requisitos.md](01-requisitos.md) | Alcance, requisitos funcionales y no funcionales, restricciones y supuestos |
+| [02-actores.md](02-actores.md) | Usuarios objetivo, actores, roles y contexto operativo |
+| [03-casos-de-uso.md](03-casos-de-uso.md) | Casos de uso y su especificación |
+| [04-arquitectura.md](04-arquitectura.md) | Modelo 4+1, estilo arquitectónico, estructura modular y decisiones |
+| [05-api.md](05-api.md) | Contrato de la API REST |
+| [diagramas/](diagramas/) | Diagramas UML y de arquitectura |
 
-## Cómo contribuir
+## Flujo de contribución
 
-1. Crear una rama: `git checkout -b docs/requisitos`
-2. Editar solo tu archivo.
-3. Hacer commit y abrir un Pull Request hacia `main`.
+1. Cada cambio se desarrolla en una rama creada desde `main` (por ejemplo, `docs/requisitos`).
+2. Los cambios se integran a `main` mediante un Pull Request revisado por el equipo.

@@ -1,8 +1,5 @@
 # 05 · API REST
 
-> **Responsable:** Andres
-> **Alimenta en el documento IEEE:** 2.3 Relación modular (contrato entre clientes y servidor) y 2.4 Explicación del código.
-
 - **URL base (local):** `http://localhost:3000/api`
 - **Formato:** JSON
 - **Autenticación:** `Authorization: Bearer TOKEN_JWT` en todas las rutas salvo registro y login.
@@ -27,8 +24,6 @@
 | GET | `/horarios` | Listar bloques de horario | Sí | — | `200 [ Horario ]` |
 | POST | `/horarios` | Crear bloque | Sí | `{ dia, horaInicio, horaFin, actividad }` | `201 Horario` |
 | DELETE | `/horarios/:id` | Eliminar bloque | Sí | — | `204` |
-
-_Tabla preliminar: ajustarla cuando estén cerrados los requisitos y casos de uso._
 
 ## Códigos de error
 

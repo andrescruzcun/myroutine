@@ -1,4 +1,4 @@
-// Modelo de datos preliminar de MyRoutine. Ajustar según 01-requisitos.md.
+// Modelo de datos de MyRoutine.
 generator client {
   provider = "prisma-client-js"
 }

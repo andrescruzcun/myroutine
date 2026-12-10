@@ -1,14 +1,27 @@
 # Cliente web
 
-React (sugerido: Vite + TypeScript). Consume la API REST del backend.
+Aplicación de una sola página construida con React, Vite y TypeScript. Consume la API REST del backend.
 
-## Crear el proyecto (pendiente)
+## Instalación y ejecución
 
 ```bash
 cd web
-npm create vite@latest . -- --template react-ts
 npm install
 npm run dev
 ```
 
-Configurar la URL de la API en `.env`: `VITE_API_URL=http://localhost:3000/api`
+La aplicación queda disponible en `http://localhost:5173`.
+
+## Configuración
+
+| Variable | Descripción | Valor por defecto |
+|---|---|---|
+| `VITE_API_URL` (archivo `.env`) | URL base de la API | `http://localhost:3000/api` |
+
+## Compilación
+
+```bash
+npm run build
+```
+
+Los archivos estáticos se generan en `dist/`.
