@@ -1,5 +1,7 @@
 # 03 · Casos de uso
 
+Las relaciones entre actores y casos de uso se representan en el [diagrama de casos de uso](diagramas/casos-de-uso.md).
+
 ## 1. Lista de casos de uso
 
 | ID | Nombre | Actor principal | Requisitos relacionados |

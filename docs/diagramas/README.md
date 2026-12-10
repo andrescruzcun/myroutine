@@ -1,14 +1,14 @@
 # Diagramas
 
-Cada diagrama se conserva en su formato fuente (`.drawio`) junto con su exportación en `.png`.
+Diagramas UML y de arquitectura de MyRoutine, organizados según las vistas del modelo 4+1. Cada diagrama está definido en Mermaid y se visualiza directamente en GitHub.
 
-| Diagrama | Vista 4+1 | Archivo |
-|---|---|---|
-| Casos de uso | Escenarios | `casos-de-uso.drawio` |
-| Clases / dominio | Lógica | `clases.drawio` |
-| Modelo entidad-relación | Lógica (datos) | `modelo-er.drawio` |
-| Componentes | Desarrollo | `componentes.drawio` |
-| Paquetes | Desarrollo | `paquetes.drawio` |
-| Secuencia: inicio de sesión | Procesos | `secuencia-login.drawio` |
-| Secuencia: crear tarea | Procesos | `secuencia-crear-tarea.drawio` |
-| Despliegue | Física | `despliegue.drawio` |
+| Diagrama | Vista 4+1 |
+|---|---|
+| [Casos de uso](casos-de-uso.md) | Escenarios |
+| [Clases](clases.md) | Lógica |
+| [Modelo entidad-relación](modelo-er.md) | Lógica (datos) |
+| [Componentes](componentes.md) | Desarrollo |
+| [Paquetes](paquetes.md) | Desarrollo |
+| [Secuencia: inicio de sesión](secuencia-login.md) | Procesos |
+| [Secuencia: crear tarea](secuencia-crear-tarea.md) | Procesos |
+| [Despliegue](despliegue.md) | Física |
