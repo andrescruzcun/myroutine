@@ -1,0 +1,52 @@
+// Modelo de datos preliminar de MyRoutine. Ajustar según 01-requisitos.md.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id         Int       @id @default(autoincrement())
+  nombre     String
+  correo     String    @unique
+  contrasena String
+  creadoEn   DateTime  @default(now())
+  tareas     Tarea[]
+  rutinas    Rutina[]
+  horarios   Horario[]
+}
+
+model Tarea {
+  id          Int      @id @default(autoincrement())
+  titulo      String
+  descripcion String?
+  fecha       DateTime
+  prioridad   String   @default("media")
+  completada  Boolean  @default(false)
+  usuarioId   Int
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  rutinaId    Int?
+  rutina      Rutina?  @relation(fields: [rutinaId], references: [id])
+}
+
+model Rutina {
+  id        Int     @id @default(autoincrement())
+  nombre    String
+  dias      String[]
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+  tareas    Tarea[]
+}
+
+model Horario {
+  id         Int     @id @default(autoincrement())
+  dia        String
+  horaInicio String
+  horaFin    String
+  actividad  String
+  usuarioId  Int
+  usuario    Usuario @relation(fields: [usuarioId], references: [id])
+}
