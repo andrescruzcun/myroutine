@@ -112,6 +112,7 @@ El [índice de diagramas](diagramas/README.md) reúne todos los diagramas de la 
 | 10 | Validación de entrada con Zod en la capa de presentación | Rechaza datos inválidos antes de llegar a la lógica de negocio y unifica los mensajes de error | 2026-12-14 |
 | 11 | `bcryptjs` en lugar de `bcrypt` nativo | Implementación en JavaScript puro, sin compilación nativa en Windows, compatible con los hashes de bcrypt | 2026-12-14 |
 | 12 | Despliegue de la API en Render y de PostgreSQL en Neon | Planes gratuitos sin tarjeta; la base de datos de Neon no expira (ver [07-despliegue.md](07-despliegue.md)) | 2026-12-14 |
+| 13 | Verificación periódica de `/api/salud` cada 10 minutos | Mantiene activo el servicio gratuito de Render, detecta caídas y registra la disponibilidad (RNF-06) | 2026-12-14 |
 
 ## 5. Organización del código
 
