@@ -25,9 +25,10 @@ Criterios: costo cero sin tarjeta de crédito (restricción del proyecto), despl
 | Neon (Free) | 1 GB por proyecto y 100 horas de cómputo al mes; sin fecha de expiración; el cómputo se suspende tras 5 minutos de inactividad y se reactiva con la siguiente consulta | **Base de datos** |
 | Railway (Free) | Crédito de 1 USD al mes, insuficiente para un servicio activo todo el mes | Descartada |
 | Fly.io | Requiere tarjeta de crédito | Descartada |
-| Vercel / Netlify (funciones) | Modelo serverless; exigiría adaptar Express y gestionar conexiones a la base de datos por invocación | Descartada para la API |
+| Vercel (Hobby) | Despliega Express sin configuración como una función serverless con arranque en frío reducido; no incluye PostgreSQL propio | Descartada para la API: el modelo de función serverless se aparta del servidor de aplicaciones documentado en la arquitectura cliente-servidor. Opción válida para el cliente web. |
+| Supabase (Free) | PostgreSQL de 500 MB; pausa el proyecto tras una semana sin actividad y requiere reactivación manual | Descartada: Neon se reactiva automáticamente con la siguiente consulta |
 
-Consecuencia aceptada: la primera petición después de un periodo de inactividad tarda cerca de un minuto. Se mitiga consultando `/api/salud` antes de cada demostración (sección 6).
+Consecuencia aceptada: el servicio gratuito de Render se suspende tras 15 minutos sin tráfico. Se mitiga con una verificación periódica de `/api/salud` que lo mantiene activo (sección 6.1).
 
 ## 3. Base de datos en Neon
 
@@ -113,12 +114,21 @@ Recomendaciones para los clientes:
 |---|---|
 | Publicar cambios | Integrar el Pull Request en `main`; Render despliega automáticamente. |
 | Verificar el servicio | `GET /api/salud` debe responder `200` con `"baseDatos": "conectada"`. |
-| Preparar una demostración | Abrir `/api/salud` en el navegador uno o dos minutos antes para reactivar el servicio y la base de datos. |
+| Preparar una demostración | Abrir `/api/salud` y confirmar `"baseDatos": "conectada"`. |
 | Consultar registros | Panel de Render → servicio → **Logs**. |
 | Reiniciar el servicio | Panel de Render → **Manual Deploy → Restart service**. |
 | Revertir un despliegue | Panel de Render → **Events** → **Rollback** sobre un despliegue anterior. |
 | Restaurar datos de demostración | `DATABASE_URL="CADENA_DE_NEON" npm run db:seed` desde `backend/`. |
 | Consultar la base de datos | Neon → **SQL Editor**, o `DATABASE_URL="CADENA_DE_NEON" npm run db:studio`. |
+
+### 6.1 Monitoreo y servicio activo
+
+Un monitor externo gratuito consulta `GET /api/salud` cada 10 minutos. Esto mantiene el servicio activo (evita la suspensión por inactividad), detecta caídas y deja un historial de disponibilidad que sirve como evidencia de RNF-06.
+
+1. Crear una cuenta en [cron-job.org](https://cron-job.org).
+2. **Create cronjob** con la URL `https://myroutine-api.onrender.com/api/salud`, ejecución cada 10 minutos y notificación por correo si la respuesta no es exitosa.
+
+Un servicio activo de forma continua consume como máximo 744 horas al mes, dentro de las 750 horas del plan gratuito de Render. La base de datos de Neon sigue suspendiéndose tras 5 minutos sin consultas y se reactiva en la siguiente; la verificación de salud la mantiene activa solo durante cada consulta.
 
 ## 7. Seguridad
 
@@ -131,9 +141,9 @@ Recomendaciones para los clientes:
 
 | Límite | Efecto en MyRoutine |
 |---|---|
-| Render: suspensión tras 15 minutos sin tráfico | Primera petición lenta (≈1 minuto); mitigado según la sección 6 |
-| Render: 750 horas de instancia al mes | Suficiente para un servicio activo de forma continua (un mes tiene como máximo 744 horas) |
+| Render: suspensión tras 15 minutos sin tráfico | Evitada con la verificación periódica de la sección 6.1 |
+| Render: 750 horas de instancia al mes | Suficiente para el servicio activo de forma continua (un mes tiene como máximo 744 horas); no deben crearse otros servicios gratuitos en la misma cuenta |
 | Neon: 1 GB de almacenamiento | Muy superior al volumen de datos esperado |
-| Neon: 100 horas de cómputo al mes | Suficiente: el cómputo solo consume horas mientras recibe consultas |
+| Neon: 100 horas de cómputo al mes | Suficiente: el cómputo solo consume horas mientras recibe consultas; con verificaciones cada 10 minutos y uso normal el consumo se mantiene por debajo del límite |
 
 Valores consultados en diciembre de 2026 en la documentación oficial de [Render](https://render.com/docs/free) y [Neon](https://neon.com/docs/introduction/plans); pueden cambiar.
