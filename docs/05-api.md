@@ -9,7 +9,7 @@ Contrato entre el backend y los clientes web, de escritorio y móvil.
 | URL base (local) | `http://localhost:3000/api` |
 | URL base (producción) | Definida en [07-despliegue.md](07-despliegue.md) |
 | Formato | JSON (`Content-Type: application/json`) |
-| Autenticación | `Authorization: Bearer TOKEN_JWT` en todas las rutas excepto `/salud`, `/auth/registro` y `/auth/login` |
+| Autenticación | `Authorization: Bearer TOKEN_JWT` en todas las rutas excepto `/salud`, `/salud/vivo`, `/auth/registro` y `/auth/login` |
 | Vigencia del token | Configurable con `JWT_EXPIRES_IN` (por defecto, 1 día) |
 | Fechas | Texto `AAAA-MM-DD` |
 | Horas | Texto `HH:mm` en formato de 24 horas |
@@ -22,6 +22,7 @@ Contrato entre el backend y los clientes web, de escritorio y móvil.
 | Método | Ruta | Descripción | Auth | Cuerpo | Respuesta |
 |---|---|---|---|---|---|
 | GET | `/salud` | Estado del servicio y de la base de datos | No | — | `200` / `503` `Salud` |
+| GET | `/salud/vivo` | Actividad del proceso, sin consultar la base de datos | No | — | `200 Vivo` |
 | POST | `/auth/registro` | Registrar usuario | No | `{ nombre, correo, contrasena }` | `201 Usuario` |
 | POST | `/auth/login` | Iniciar sesión | No | `{ correo, contrasena }` | `200 { token, usuario }` |
 | GET | `/usuarios/me` | Perfil del usuario autenticado | Sí | — | `200 Usuario` |
@@ -106,6 +107,14 @@ La contraseña nunca se incluye en las respuestas.
 ```
 
 Si la base de datos no responde, el estado es `degradado` y el código HTTP es `503`.
+
+### Vivo
+
+```json
+{ "estado": "ok", "servicio": "myroutine-api", "fecha": "2026-12-14T16:00:00.000Z" }
+```
+
+`/salud/vivo` no consulta la base de datos. Lo utilizan el health check de Render y el monitor externo, de modo que las verificaciones frecuentes no mantienen activo el cómputo de Neon (ver [07-despliegue.md](07-despliegue.md), sección 6.1).
 
 ## 4. Reglas de negocio
 

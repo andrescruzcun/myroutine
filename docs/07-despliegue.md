@@ -28,7 +28,7 @@ Criterios: costo cero sin tarjeta de crédito (restricción del proyecto), despl
 | Vercel (Hobby) | Despliega Express sin configuración como una función serverless con arranque en frío reducido; no incluye PostgreSQL propio | Descartada para la API: el modelo de función serverless se aparta del servidor de aplicaciones documentado en la arquitectura cliente-servidor. Opción válida para el cliente web. |
 | Supabase (Free) | PostgreSQL de 500 MB; pausa el proyecto tras una semana sin actividad y requiere reactivación manual | Descartada: Neon se reactiva automáticamente con la siguiente consulta |
 
-Consecuencia aceptada: el servicio gratuito de Render se suspende tras 15 minutos sin tráfico. Se mitiga con una verificación periódica de `/api/salud` que lo mantiene activo (sección 6.1).
+Consecuencia aceptada: el servicio gratuito de Render se suspende tras 15 minutos sin tráfico. Se mitiga con una verificación periódica de `/api/salud/vivo` que lo mantiene activo (sección 6.1).
 
 ## 3. Base de datos en Neon
 
@@ -62,7 +62,7 @@ El archivo [`render.yaml`](../render.yaml) de la raíz del repositorio describe 
 | Directorio raíz | `backend` |
 | Build | `npm ci --include=dev && npm run build && npm run db:deploy` |
 | Start | `npm start` |
-| Health check | `/api/salud` |
+| Health check | `/api/salud/vivo` |
 | Despliegue automático | En cada commit a `main` |
 
 ### Pasos
@@ -113,7 +113,7 @@ Recomendaciones para los clientes:
 | Tarea | Procedimiento |
 |---|---|
 | Publicar cambios | Integrar el Pull Request en `main`; Render despliega automáticamente. |
-| Verificar el servicio | `GET /api/salud` debe responder `200` con `"baseDatos": "conectada"`. |
+| Verificar el servicio | `GET /api/salud` debe responder `200` con `"baseDatos": "conectada"`. `GET /api/salud/vivo` solo confirma que el proceso responde. |
 | Preparar una demostración | Abrir `/api/salud` y confirmar `"baseDatos": "conectada"`. |
 | Consultar registros | Panel de Render → servicio → **Logs**. |
 | Reiniciar el servicio | Panel de Render → **Manual Deploy → Restart service**. |
@@ -123,12 +123,19 @@ Recomendaciones para los clientes:
 
 ### 6.1 Monitoreo y servicio activo
 
-Un monitor externo gratuito consulta `GET /api/salud` cada 10 minutos. Esto mantiene el servicio activo (evita la suspensión por inactividad), detecta caídas y deja un historial de disponibilidad que sirve como evidencia de RNF-06.
+Un monitor externo gratuito consulta `GET /api/salud/vivo` cada 10 minutos. Esto mantiene el servicio activo (evita la suspensión por inactividad), detecta caídas y deja un historial de disponibilidad que sirve como evidencia de RNF-06.
 
 1. Crear una cuenta en [cron-job.org](https://cron-job.org).
-2. **Create cronjob** con la URL `https://myroutine-api.onrender.com/api/salud`, ejecución cada 10 minutos y notificación por correo si la respuesta no es exitosa.
+2. **Create cronjob** con la URL `https://myroutine-api.onrender.com/api/salud/vivo`, ejecución cada 10 minutos y notificación por correo si la respuesta no es exitosa.
 
-Un servicio activo de forma continua consume como máximo 744 horas al mes, dentro de las 750 horas del plan gratuito de Render. La base de datos de Neon sigue suspendiéndose tras 5 minutos sin consultas y se reactiva en la siguiente; la verificación de salud la mantiene activa solo durante cada consulta.
+Un servicio activo de forma continua consume como máximo 744 horas al mes, dentro de las 750 horas del plan gratuito de Render. La API ofrece dos verificaciones:
+
+| Ruta | Consulta la base de datos | Uso |
+|---|---|---|
+| `/api/salud/vivo` | No | Health check de Render (cada pocos segundos) y monitor externo |
+| `/api/salud` | Sí | Verificación manual antes de una demostración o tras un despliegue |
+
+Render envía su health check cada pocos segundos mientras el servicio está activo. Si esa verificación consultara la base de datos, el cómputo de Neon no se suspendería nunca y consumiría unas 180 horas de cómputo al mes (720 horas × 0,25 CU), por encima de las 100 del plan gratuito. Con `/api/salud/vivo`, Neon solo se activa ante peticiones reales y se suspende tras 5 minutos sin consultas; la primera consulta posterior tarda alrededor de un segundo adicional.
 
 ## 7. Seguridad
 
@@ -144,6 +151,6 @@ Un servicio activo de forma continua consume como máximo 744 horas al mes, dent
 | Render: suspensión tras 15 minutos sin tráfico | Evitada con la verificación periódica de la sección 6.1 |
 | Render: 750 horas de instancia al mes | Suficiente para el servicio activo de forma continua (un mes tiene como máximo 744 horas); no deben crearse otros servicios gratuitos en la misma cuenta |
 | Neon: 1 GB de almacenamiento | Muy superior al volumen de datos esperado |
-| Neon: 100 horas de cómputo al mes | Suficiente: el cómputo solo consume horas mientras recibe consultas; con verificaciones cada 10 minutos y uso normal el consumo se mantiene por debajo del límite |
+| Neon: 100 horas de cómputo (CU-hora) al mes | Suficiente: las verificaciones automáticas usan `/api/salud/vivo` y no activan la base de datos, por lo que el cómputo solo se consume durante el uso real. Si se agota, el cómputo se suspende hasta el mes siguiente sin pérdida de datos |
 
 Valores consultados en diciembre de 2026 en la documentación oficial de [Render](https://render.com/docs/free) y [Neon](https://neon.com/docs/introduction/plans); pueden cambiar.

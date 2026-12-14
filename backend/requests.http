@@ -6,6 +6,9 @@
 ### Estado del servicio
 GET {{base}}/salud
 
+### Verificación de actividad (sin consulta a la base de datos)
+GET {{base}}/salud/vivo
+
 ### Registro
 POST {{base}}/auth/registro
 Content-Type: application/json

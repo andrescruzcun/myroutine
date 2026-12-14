@@ -51,7 +51,7 @@ npm run db:seed             # carga el usuario de demostración
 npm run dev                 # inicia la API con recarga automática
 ```
 
-La API queda disponible en `http://localhost:3000/api`. `GET /api/salud` verifica el servicio y la conexión a la base de datos.
+La API queda disponible en `http://localhost:3000/api`. `GET /api/salud` verifica el servicio y la conexión a la base de datos; `GET /api/salud/vivo` solo confirma que el proceso responde.
 
 La guía completa (instalación de PostgreSQL, Docker y pruebas con ejemplos) está en [docs/06-guia-desarrollo.md](../docs/06-guia-desarrollo.md).
 

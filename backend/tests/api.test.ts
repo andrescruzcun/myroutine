@@ -30,6 +30,12 @@ describe('Salud y autenticación', () => {
     expect(r.body).toMatchObject({ estado: 'ok', baseDatos: 'conectada' });
   });
 
+  it('responde la verificación de actividad sin consultar la base de datos', async () => {
+    const r = await api.get('/api/salud/vivo').expect(200);
+    expect(r.body).toMatchObject({ estado: 'ok', servicio: 'myroutine-api' });
+    expect(r.body).not.toHaveProperty('baseDatos');
+  });
+
   it('rechaza un correo ya registrado', async () => {
     await api.post('/api/auth/registro').send({ nombre: 'Otro', correo, contrasena }).expect(409);
   });

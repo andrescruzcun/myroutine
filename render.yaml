@@ -9,7 +9,7 @@ services:
     rootDir: backend
     buildCommand: npm ci --include=dev && npm run build && npm run db:deploy
     startCommand: npm start
-    healthCheckPath: /api/salud
+    healthCheckPath: /api/salud/vivo
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV

@@ -11,6 +11,7 @@ export const rutas = Router();
 
 // Rutas públicas
 rutas.get('/salud', saludController.verificar);
+rutas.get('/salud/vivo', saludController.vivo);
 rutas.use('/auth', authRoutes);
 
 // Rutas protegidas con JWT
