@@ -10,6 +10,13 @@ npm install
 npm start
 ```
 
+## Configuración
+
+| Entorno | URL base de la API |
+|---|---|
+| Desarrollo | `http://localhost:3000/api` |
+| Producción | `https://myroutine-api.onrender.com/api` (ver [docs/07-despliegue.md](../docs/07-despliegue.md)) |
+
 ## Generación del instalador
 
 ```bash

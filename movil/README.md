@@ -20,7 +20,7 @@ La URL base de la API se define en la variable `EXPO_PUBLIC_API_URL` del archivo
 |---|---|
 | Emulador de Android con la API local | `http://10.0.2.2:3000/api` |
 | Teléfono físico con la API local | `http://IP_DEL_EQUIPO:3000/api` |
-| Producción | URL publicada en Render (ver [docs/07-despliegue.md](../docs/07-despliegue.md)) |
+| Producción | `https://myroutine-api.onrender.com/api` (ver [docs/07-despliegue.md](../docs/07-despliegue.md)) |
 
 ## Generación del APK
 

@@ -18,6 +18,8 @@ La aplicación queda disponible en `http://localhost:5173`.
 |---|---|---|
 | `VITE_API_URL` (archivo `.env`) | URL base de la API | `http://localhost:3000/api` |
 
+En producción se utiliza `VITE_API_URL=https://myroutine-api.onrender.com/api` en `web/.env.production`.
+
 ## Compilación
 
 ```bash
