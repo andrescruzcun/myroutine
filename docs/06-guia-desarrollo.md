@@ -123,6 +123,9 @@ Resultado esperado: `Tests 18 passed (18)`.
 | `P1001: Can't reach database server` | PostgreSQL no está en ejecución o `DATABASE_URL` no coincide con el usuario, la clave o el puerto. |
 | `password authentication failed for user "myroutine"` | La clave de `DATABASE_URL` no coincide con la de `01-crear-bd.sql` o `docker-compose.yml`. |
 | `Cannot find module '../generated/prisma/client.js'` | Falta generar el cliente de Prisma: `npm run db:generate`. |
+| `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock` (Linux) | El usuario no pertenece al grupo `docker`. Ejecutar `sudo usermod -aG docker $USER` y cerrar e iniciar sesión (o `newgrp docker` en la terminal actual). |
+| `sh: prisma: not found` o `tsx: not found` | Faltan las dependencias: ejecutar `npm install` dentro de `backend/`. |
+| `cd: backend: No existe el archivo o el directorio` | La terminal no está en la raíz del repositorio; ubicarse en la carpeta `myroutine` antes de ejecutar los comandos. |
 | `EADDRINUSE: address already in use :::3000` | Otro proceso usa el puerto 3000; cambiar `PORT` en `.env` o detener el otro proceso. |
 | Las fechas "de hoy" no coinciden | Revisar `ZONA_HORARIA` (por defecto `America/Bogota`). |
 
