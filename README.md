@@ -78,6 +78,13 @@ myroutine/
 
 La API se publica en Render y la base de datos en Neon, ambos en planes gratuitos. El procedimiento y la justificación están en [docs/07-despliegue.md](docs/07-despliegue.md).
 
+| Recurso | URL |
+|---|---|
+| URL base de la API | `https://myroutine-api.onrender.com/api` |
+| Verificación de estado | [`https://myroutine-api.onrender.com/api/salud`](https://myroutine-api.onrender.com/api/salud) |
+
+El plan gratuito suspende el servicio tras 15 minutos sin tráfico; la primera petición posterior puede tardar cerca de un minuto.
+
 ## Ejecutables
 
 Los instaladores se publican en la sección [Releases](https://github.com/andrescruzcun/myroutine/releases) del repositorio:
