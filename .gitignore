@@ -38,3 +38,6 @@ movil/ios/Pods/
 
 # Cobertura de pruebas
 coverage/
+
+# Cliente de Prisma generado
+backend/src/generated/

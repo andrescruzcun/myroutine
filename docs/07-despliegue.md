@@ -1,0 +1,139 @@
+# 07 · Despliegue
+
+Despliegue público de la API y de la base de datos para que los clientes web, de escritorio y móvil consuman un único servicio.
+
+## 1. Arquitectura de despliegue
+
+| Componente | Plataforma | Plan | Función |
+|---|---|---|---|
+| API REST (Node.js) | [Render](https://render.com) — Web Service | Free | Ejecuta el backend y expone `https://<servicio>.onrender.com/api` |
+| Base de datos | [Neon](https://neon.com) — PostgreSQL serverless | Free | Almacena los datos de todos los usuarios |
+| Cliente web | Render — Static Site (u otro hosting estático) | Free | Publica la compilación de React |
+| Cliente de escritorio | GitHub Releases | — | Distribuye `MyRoutine-Setup.exe` |
+| Cliente móvil | GitHub Releases | — | Distribuye `MyRoutine.apk` |
+
+El diagrama de [despliegue](diagramas/despliegue.md) representa esta topología. La comunicación entre clientes y API usa HTTPS, requisito de Android para conexiones de red en aplicaciones publicadas.
+
+## 2. Selección de plataformas
+
+Criterios: costo cero sin tarjeta de crédito (restricción del proyecto), despliegue automático desde GitHub, soporte de Node.js y PostgreSQL, y disponibilidad durante el periodo de evaluación.
+
+| Opción | Evaluación (diciembre de 2026) | Decisión |
+|---|---|---|
+| Render Web Service (Free) | 512 MB de RAM y 750 horas de instancia al mes; se suspende tras 15 minutos sin tráfico y tarda alrededor de un minuto en reactivarse | **API** |
+| Render PostgreSQL (Free) | 1 GB; la base de datos expira a los 30 días de creada | Descartada: expiraría durante el periodo de evaluación |
+| Neon (Free) | 1 GB por proyecto y 100 horas de cómputo al mes; sin fecha de expiración; el cómputo se suspende tras 5 minutos de inactividad y se reactiva con la siguiente consulta | **Base de datos** |
+| Railway (Free) | Crédito de 1 USD al mes, insuficiente para un servicio activo todo el mes | Descartada |
+| Fly.io | Requiere tarjeta de crédito | Descartada |
+| Vercel / Netlify (funciones) | Modelo serverless; exigiría adaptar Express y gestionar conexiones a la base de datos por invocación | Descartada para la API |
+
+Consecuencia aceptada: la primera petición después de un periodo de inactividad tarda cerca de un minuto. Se mitiga consultando `/api/salud` antes de cada demostración (sección 6).
+
+## 3. Base de datos en Neon
+
+1. Crear una cuenta en [neon.com](https://neon.com) (acceso con GitHub).
+2. Crear un proyecto `myroutine` con PostgreSQL 16 o superior en la región **AWS US East (N. Virginia)**, la misma zona que la API.
+3. En **Connect**, copiar la cadena de conexión **directa** (sin `-pooler` en el host). Tiene la forma:
+
+   ```
+   postgresql://USUARIO:CLAVE@ep-xxxx.us-east-1.aws.neon.tech/neondb?sslmode=require
+   ```
+
+4. Guardar la cadena: es el valor de `DATABASE_URL` en Render. No se publica en el repositorio.
+
+El esquema se crea automáticamente en el primer despliegue con las migraciones de Prisma (`npm run db:deploy`). Los datos de demostración se cargan una sola vez desde un equipo de desarrollo:
+
+```bash
+cd backend
+DATABASE_URL="CADENA_DE_NEON" npm run db:seed
+```
+
+En Windows (PowerShell): `$env:DATABASE_URL="CADENA_DE_NEON"; npm run db:seed`.
+
+## 4. API en Render
+
+El archivo [`render.yaml`](../render.yaml) de la raíz del repositorio describe el servicio (Blueprint de Render), de modo que la configuración queda versionada junto con el código.
+
+| Parámetro | Valor |
+|---|---|
+| Nombre | `myroutine-api` |
+| Región | Virginia (US East) |
+| Directorio raíz | `backend` |
+| Build | `npm ci --include=dev && npm run build && npm run db:deploy` |
+| Start | `npm start` |
+| Health check | `/api/salud` |
+| Despliegue automático | En cada commit a `main` |
+
+### Pasos
+
+1. Crear una cuenta en [render.com](https://render.com) con la cuenta de GitHub propietaria del repositorio.
+2. **New → Blueprint** y seleccionar el repositorio `myroutine`. Render detecta `render.yaml`.
+3. Ingresar el valor de `DATABASE_URL` (cadena de Neon) cuando Render lo solicite. `JWT_SECRET` se genera automáticamente.
+4. Confirmar con **Apply**. Render instala dependencias, compila, aplica las migraciones y arranca el servicio.
+5. Verificar:
+
+   ```bash
+   curl https://myroutine-api.onrender.com/api/salud
+   # {"estado":"ok","servicio":"myroutine-api","baseDatos":"conectada", ...}
+   ```
+
+El nombre del subdominio puede variar si `myroutine-api` ya está en uso; la URL definitiva se muestra en el panel del servicio.
+
+### Variables de entorno en producción
+
+| Variable | Valor |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DATABASE_URL` | Cadena de conexión de Neon (secreta) |
+| `JWT_SECRET` | Generada por Render (secreta) |
+| `JWT_EXPIRES_IN` | `7d` |
+| `CORS_ORIGIN` | `*` mientras se desarrollan los clientes; al publicar el cliente web puede restringirse a su dominio. Las aplicaciones de escritorio y móvil no dependen de CORS. |
+| `ZONA_HORARIA` | `America/Bogota` |
+
+Las migraciones se ejecutan en la fase de build porque el comando de pre-despliegue de Render no está disponible en el plan gratuito.
+
+## 5. Conexión de los clientes
+
+Cada cliente define la URL base de la API en un único lugar de configuración, para alternar entre el entorno local y producción sin modificar código.
+
+| Cliente | Configuración | Valor en producción |
+|---|---|---|
+| Web (Vite + React) | `VITE_API_URL` en `web/.env.production` | `https://myroutine-api.onrender.com/api` |
+| Escritorio (Electron) | Constante o archivo de configuración del servicio de API | `https://myroutine-api.onrender.com/api` |
+| Móvil (Expo) | `EXPO_PUBLIC_API_URL` en `movil/.env` | `https://myroutine-api.onrender.com/api` |
+
+Recomendaciones para los clientes:
+
+- Mostrar un indicador de carga en la primera petición, que puede tardar hasta un minuto si el servicio estaba suspendido.
+- Ante una respuesta `401`, eliminar el token y volver a la pantalla de inicio de sesión.
+
+## 6. Operación
+
+| Tarea | Procedimiento |
+|---|---|
+| Publicar cambios | Integrar el Pull Request en `main`; Render despliega automáticamente. |
+| Verificar el servicio | `GET /api/salud` debe responder `200` con `"baseDatos": "conectada"`. |
+| Preparar una demostración | Abrir `/api/salud` en el navegador uno o dos minutos antes para reactivar el servicio y la base de datos. |
+| Consultar registros | Panel de Render → servicio → **Logs**. |
+| Reiniciar el servicio | Panel de Render → **Manual Deploy → Restart service**. |
+| Revertir un despliegue | Panel de Render → **Events** → **Rollback** sobre un despliegue anterior. |
+| Restaurar datos de demostración | `DATABASE_URL="CADENA_DE_NEON" npm run db:seed` desde `backend/`. |
+| Consultar la base de datos | Neon → **SQL Editor**, o `DATABASE_URL="CADENA_DE_NEON" npm run db:studio`. |
+
+## 7. Seguridad
+
+- Las credenciales (`DATABASE_URL`, `JWT_SECRET`) solo existen como variables de entorno en Render y en los archivos `.env` locales, excluidos del repositorio por `.gitignore`.
+- La conexión a Neon exige TLS (`sslmode=require`) y la API se publica únicamente por HTTPS.
+- Las contraseñas se almacenan con bcrypt y los tokens JWT expiran según `JWT_EXPIRES_IN`.
+- La API aplica encabezados de seguridad HTTP con Helmet y limita el tamaño del cuerpo de las peticiones a 100 KB.
+
+## 8. Límites de los planes gratuitos
+
+| Límite | Efecto en MyRoutine |
+|---|---|
+| Render: suspensión tras 15 minutos sin tráfico | Primera petición lenta (≈1 minuto); mitigado según la sección 6 |
+| Render: 750 horas de instancia al mes | Suficiente para un servicio activo de forma continua (un mes tiene como máximo 744 horas) |
+| Neon: 1 GB de almacenamiento | Muy superior al volumen de datos esperado |
+| Neon: 100 horas de cómputo al mes | Suficiente: el cómputo solo consume horas mientras recibe consultas |
+
+Valores consultados en diciembre de 2026 en la documentación oficial de [Render](https://render.com/docs/free) y [Neon](https://neon.com/docs/introduction/plans); pueden cambiar.

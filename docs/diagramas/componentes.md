@@ -16,10 +16,11 @@ flowchart TB
 
     subgraph API["API REST · Node.js + Express"]
         direction TB
-        MW["Middlewares<br/>autenticación JWT · manejo de errores"]
+        MW["Middlewares<br/>Helmet · CORS · autenticación JWT · validación Zod · manejo de errores"]
 
         subgraph PRES["Capa de presentación · routes + controllers"]
             direction LR
+            R0["salud"]
             R1["auth"]
             R2["usuarios"]
             R3["tareas"]
@@ -29,29 +30,30 @@ flowchart TB
 
         subgraph NEG["Capa de negocio · services"]
             direction LR
-            S1["AuthService"]
-            S2["UsuarioService"]
-            S3["TareaService<br/>incluye progreso diario"]
-            S4["RutinaService"]
-            S5["HorarioService"]
+            S0["saludService"]
+            S1["authService<br/>bcrypt · JWT"]
+            S2["usuarioService"]
+            S3["tareaService<br/>estado por fecha · progreso diario"]
+            S4["rutinaService"]
+            S5["horarioService"]
         end
 
         subgraph DAT["Capa de acceso a datos · repositories"]
             direction LR
-            P1["UsuarioRepository"]
-            P2["TareaRepository"]
-            P3["RutinaRepository"]
-            P4["HorarioRepository"]
+            P1["usuarioRepository"]
+            P2["tareaRepository<br/>tareas y cumplimientos"]
+            P3["rutinaRepository"]
+            P4["horarioRepository"]
         end
 
-        ORM["Prisma Client"]
+        ORM["Prisma Client<br/>adaptador pg"]
     end
 
     DB[("PostgreSQL")]
 
-    WEB -- "HTTP/JSON + JWT" --> MW
-    ESC -- "HTTP/JSON + JWT" --> MW
-    MOV -- "HTTP/JSON + JWT" --> MW
+    WEB -- "HTTPS/JSON + JWT" --> MW
+    ESC -- "HTTPS/JSON + JWT" --> MW
+    MOV -- "HTTPS/JSON + JWT" --> MW
     MW --> PRES
     PRES --> NEG
     NEG --> DAT
