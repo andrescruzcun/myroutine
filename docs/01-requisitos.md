@@ -1,4 +1,3 @@
-
 # 01 · Requisitos
 
 ## 1. Alcance del sistema
@@ -14,11 +13,11 @@ El sistema permite gestionar actividades personales, realizar seguimiento de su 
 | RF-01 | Registro de usuario | El sistema debe permitir que un usuario se registre con nombre, correo electrónico y contraseña, validando los datos ingresados y evitando el registro de correos duplicados. | Alta | Todos |
 | RF-02 | Inicio y cierre de sesión | El sistema debe permitir iniciar sesión mediante correo y contraseña, informar cuando las credenciales sean inválidas y permitir cerrar la sesión eliminando el token de autenticación almacenado en el cliente. | Alta | Todos |
 | RF-03 | Gestión de tareas | El sistema debe permitir crear, consultar, editar y eliminar tareas con título, descripción opcional, fecha, hora opcional y prioridad (baja, media o alta). La prioridad predeterminada será media. Las tareas deben poder consultarse mediante filtros de fecha y estado. | Alta | Todos |
-| RF-04 | Gestión de rutinas | El sistema debe permitir crear, consultar, editar y eliminar rutinas que agrupan un conjunto de tareas y los días de la semana en que se repiten. En los días configurados, el cliente debe mostrar las tareas correspondientes a la rutina. | Alta | Todos |
-| RF-05 | Gestión de horarios | El sistema debe permitir registrar, consultar y eliminar bloques de horario con día, hora de inicio, hora de fin y actividad, validando que la hora de finalización sea posterior a la hora de inicio dentro del mismo día. | Media | Todos |
-| RF-06 | Marcar tarea completada | El sistema debe permitir marcar una tarea como completada, almacenar su nuevo estado en el servidor y reflejar el cambio en los demás entornos al actualizar o consultar nuevamente la información. | Alta | Todos |
+| RF-04 | Gestión de rutinas | El sistema debe permitir crear, consultar, editar y eliminar rutinas que agrupan un conjunto de tareas y los días de la semana en que se repiten. En los días configurados, el sistema debe incluir las tareas de la rutina entre las tareas del día y registrar su cumplimiento de forma independiente para cada fecha. | Alta | Todos |
+| RF-05 | Gestión de horarios | El sistema debe permitir registrar, consultar, editar y eliminar bloques de horario con día, hora de inicio, hora de fin y actividad, validando que la hora de finalización sea posterior a la hora de inicio dentro del mismo día. | Media | Todos |
+| RF-06 | Cambiar estado de una tarea | El sistema debe permitir marcar una tarea como completada o devolverla a pendiente, almacenar su nuevo estado en el servidor y reflejar el cambio en los demás entornos al actualizar o consultar nuevamente la información. | Alta | Todos |
 | RF-07 | Recordatorios | Los clientes de escritorio y móvil deben generar una notificación local 15 minutos antes de la fecha y hora de cada tarea pendiente que tenga una hora asignada, siempre que el cliente disponga de los permisos y condiciones de ejecución necesarios. Las tareas sin hora asignada no generan recordatorios. | Media | Escritorio, Móvil |
-| RF-08 | Progreso diario | El sistema debe calcular y mostrar el total de tareas del día, las completadas y el porcentaje de avance. El porcentaje se obtiene dividiendo las tareas completadas entre el total de tareas del día y multiplicando el resultado por 100. Si no existen tareas, el porcentaje será 0 %. | Baja | Todos |
+| RF-08 | Progreso diario | El sistema debe calcular y mostrar el total de tareas del día, las completadas y el porcentaje de avance. El total incluye las tareas puntuales de la fecha y las tareas de rutina programadas para ese día. El porcentaje se obtiene dividiendo las tareas completadas entre el total de tareas del día, multiplicando el resultado por 100 y redondeando al entero más cercano. Si no existen tareas, el porcentaje será 0 %. | Baja | Todos |
 
 ## 3. Requisitos no funcionales (RNF)
 

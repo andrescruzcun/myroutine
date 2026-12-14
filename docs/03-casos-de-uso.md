@@ -7,10 +7,10 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 | ID | Nombre | Actor principal | Requisitos relacionados |
 |---|---|---|---|
 | CU-01 | Registrarse | Visitante | RF-01 |
-| CU-02 | Iniciar sesión | Visitante | RF-02 |
+| CU-02 | Iniciar y cerrar sesión | Visitante | RF-02 |
 | CU-03 | Crear tarea | Usuario registrado | RF-03 |
 | CU-04 | Editar o eliminar tarea | Usuario registrado | RF-03 |
-| CU-05 | Marcar tarea completada | Usuario registrado | RF-06 |
+| CU-05 | Cambiar estado de una tarea | Usuario registrado | RF-06 |
 | CU-06 | Gestionar rutina | Usuario registrado | RF-04 |
 | CU-07 | Gestionar horario | Usuario registrado | RF-05 |
 | CU-08 | Recibir recordatorio | Servicio de notificaciones | RF-07 |
@@ -37,7 +37,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 **Flujos alternos**
 - 4a. El correo ya está registrado: el sistema informa el error y vuelve al paso 3.
 
-### CU-02 · Iniciar sesión
+### CU-02 · Iniciar y cerrar sesión
 
 | Campo | Detalle |
 |---|---|
@@ -54,6 +54,8 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 
 **Flujos alternos**
 - 2a. Credenciales incorrectas: el sistema muestra un mensaje de error y vuelve al paso 1.
+- 4a. Cierre de sesión: el usuario selecciona "Cerrar sesión"; el cliente elimina el token almacenado y muestra la pantalla de inicio de sesión.
+- 4b. Token expirado: ante una respuesta 401, el cliente elimina el token y solicita iniciar sesión de nuevo.
 
 ### CU-03 · Crear tarea
 
@@ -99,19 +101,24 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 **Excepciones**
 - E1. La tarea pertenece a otro usuario: el sistema rechaza la operación.
 
-### CU-05 · Marcar tarea completada
+### CU-05 · Cambiar estado de una tarea
 
 | Campo | Detalle |
 |---|---|
 | Actor principal | Usuario registrado |
-| Precondiciones | El usuario inició sesión y tiene al menos una tarea pendiente. |
-| Postcondiciones | La tarea queda marcada como completada en los tres entornos. |
+| Precondiciones | El usuario inició sesión y la tarea le pertenece. |
+| Postcondiciones | La tarea queda completada o pendiente en los tres entornos. En tareas de rutina, el estado aplica solo a la fecha indicada. |
 | Requisitos | RF-06 |
 
 **Flujo principal**
 1. El usuario selecciona una tarea pendiente y la marca como completada.
 2. El sistema actualiza el estado de la tarea.
 3. El cliente muestra la tarea como completada.
+
+**Flujos alternos**
+- 1a. El usuario desmarca una tarea completada: el sistema la devuelve a pendiente.
+- 2a. La tarea pertenece a una rutina: el sistema registra el cumplimiento únicamente para la fecha indicada; los demás días de la rutina conservan su propio estado.
+- 2b. La fecha indicada no corresponde a un día de la rutina: el sistema rechaza la operación.
 
 ### CU-06 · Gestionar rutina
 
@@ -126,7 +133,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 1. El usuario abre la sección "Rutinas" y selecciona "Nueva rutina".
 2. El usuario indica el nombre, los días de la semana y las tareas que la componen.
 3. El sistema valida y guarda la rutina con sus tareas asociadas.
-4. En los días indicados, el cliente muestra las tareas de la rutina junto con las tareas del día.
+4. En los días indicados, el sistema incluye las tareas de la rutina entre las tareas del día, cada una con su estado de cumplimiento para esa fecha.
 
 **Flujos alternos**
 - 1a. El usuario selecciona una rutina existente para editarla o eliminarla.
@@ -137,7 +144,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 |---|---|
 | Actor principal | Usuario registrado |
 | Precondiciones | El usuario inició sesión. |
-| Postcondiciones | El bloque de horario queda registrado o eliminado. |
+| Postcondiciones | El bloque de horario queda registrado, modificado o eliminado. |
 | Requisitos | RF-05 |
 
 **Flujo principal**
@@ -147,7 +154,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 4. El cliente muestra el horario semanal actualizado.
 
 **Flujos alternos**
-- 1a. El usuario selecciona un bloque existente y lo elimina.
+- 1a. El usuario selecciona un bloque existente para editarlo o eliminarlo.
 - 3a. Horas inválidas: el sistema muestra un mensaje y vuelve al paso 2.
 
 ### CU-08 · Recibir recordatorio

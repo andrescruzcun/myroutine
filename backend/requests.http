@@ -1,0 +1,82 @@
+### Colección de peticiones de la API de MyRoutine
+### Compatible con la extensión REST Client de VS Code y con el cliente HTTP de JetBrains.
+
+@base = http://localhost:3000/api
+
+### Estado del servicio
+GET {{base}}/salud
+
+### Registro
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Ana Pérez", "correo": "ana@ejemplo.com", "contrasena": "ClaveSegura2026" }
+
+### Inicio de sesión (usuario de demostración)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "correo": "demo@myroutine.com", "contrasena": "MyRoutine2026" }
+
+###
+@token = {{login.response.body.token}}
+
+### Perfil
+GET {{base}}/usuarios/me
+Authorization: Bearer {{token}}
+
+### Tareas de una fecha (puntuales y de rutina)
+GET {{base}}/tareas?fecha=2026-12-14
+Authorization: Bearer {{token}}
+
+### Progreso del día
+GET {{base}}/tareas/progreso?fecha=2026-12-14
+Authorization: Bearer {{token}}
+
+### Crear tarea
+POST {{base}}/tareas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Preparar sustentación", "fecha": "2026-12-20", "hora": "10:00", "prioridad": "ALTA" }
+
+### Marcar como completada (en tareas de rutina, para la fecha indicada)
+PATCH {{base}}/tareas/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "completada": true }
+
+### Devolver a pendiente
+PATCH {{base}}/tareas/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "completada": false }
+
+### Crear rutina con tareas
+POST {{base}}/rutinas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Rutina de estudio",
+  "dias": ["LUNES", "MIERCOLES", "VIERNES"],
+  "tareas": [{ "titulo": "Repasar apuntes", "hora": "19:00", "prioridad": "ALTA" }]
+}
+
+### Listar rutinas
+GET {{base}}/rutinas
+Authorization: Bearer {{token}}
+
+### Crear bloque de horario
+POST {{base}}/horarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "dia": "MARTES", "horaInicio": "14:00", "horaFin": "16:00", "actividad": "Laboratorio" }
+
+### Listar horarios
+GET {{base}}/horarios
+Authorization: Bearer {{token}}

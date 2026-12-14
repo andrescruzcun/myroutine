@@ -14,7 +14,13 @@ La aplicación se abre en un emulador de Android o en un dispositivo con Expo Go
 
 ## Configuración
 
-Desde el emulador de Android, el `localhost` del equipo de desarrollo corresponde a `http://10.0.2.2:3000/api`.
+La URL base de la API se define en la variable `EXPO_PUBLIC_API_URL` del archivo `.env`:
+
+| Entorno | Valor |
+|---|---|
+| Emulador de Android con la API local | `http://10.0.2.2:3000/api` |
+| Teléfono físico con la API local | `http://IP_DEL_EQUIPO:3000/api` |
+| Producción | URL publicada en Render (ver [docs/07-despliegue.md](../docs/07-despliegue.md)) |
 
 ## Generación del APK
 

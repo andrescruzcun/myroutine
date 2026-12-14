@@ -1,0 +1,26 @@
+# Blueprint de Render para la API de MyRoutine.
+# Documentación del despliegue: docs/07-despliegue.md
+services:
+  - type: web
+    name: myroutine-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: ZONA_HORARIA
+        value: America/Bogota

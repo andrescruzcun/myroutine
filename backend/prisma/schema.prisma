@@ -1,11 +1,14 @@
 // Modelo de datos de MyRoutine.
+
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Prioridad {
@@ -14,46 +17,90 @@ enum Prioridad {
   ALTA
 }
 
-model Usuario {
-  id         Int       @id @default(autoincrement())
-  nombre     String
-  correo     String    @unique
-  contrasena String
-  creadoEn   DateTime  @default(now())
-  tareas     Tarea[]
-  rutinas    Rutina[]
-  horarios   Horario[]
+enum DiaSemana {
+  LUNES
+  MARTES
+  MIERCOLES
+  JUEVES
+  VIERNES
+  SABADO
+  DOMINGO
 }
 
+model Usuario {
+  id            Int       @id @default(autoincrement())
+  nombre        String    @db.VarChar(100)
+  correo        String    @unique @db.VarChar(150)
+  contrasena    String    @db.VarChar(100)
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+  actualizadoEn DateTime  @updatedAt @map("actualizado_en")
+  tareas        Tarea[]
+  rutinas       Rutina[]
+  horarios      Horario[]
+
+  @@map("usuarios")
+}
+
+// Una tarea sin rutina es una tarea puntual con fecha propia.
+// Una tarea con rutina es una plantilla: no tiene fecha y se repite en los días de la rutina.
 model Tarea {
-  id          Int       @id @default(autoincrement())
-  titulo      String
-  descripcion String?
-  fecha       DateTime  @db.Date
-  hora        String?   // Formato HH:mm
-  prioridad   Prioridad @default(MEDIA)
-  completada  Boolean   @default(false)
-  usuarioId   Int
-  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  rutinaId    Int?
-  rutina      Rutina?   @relation(fields: [rutinaId], references: [id], onDelete: SetNull)
+  id             Int            @id @default(autoincrement())
+  titulo         String         @db.VarChar(120)
+  descripcion    String?        @db.VarChar(500)
+  fecha          DateTime?      @db.Date
+  hora           String?        @db.VarChar(5)
+  prioridad      Prioridad      @default(MEDIA)
+  completada     Boolean        @default(false)
+  creadoEn       DateTime       @default(now()) @map("creado_en")
+  actualizadoEn  DateTime       @updatedAt @map("actualizado_en")
+  usuarioId      Int            @map("usuario_id")
+  usuario        Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rutinaId       Int?           @map("rutina_id")
+  rutina         Rutina?        @relation(fields: [rutinaId], references: [id], onDelete: Cascade)
+  cumplimientos  Cumplimiento[]
+
+  @@index([usuarioId, fecha])
+  @@index([rutinaId])
+  @@map("tareas")
 }
 
 model Rutina {
-  id        Int      @id @default(autoincrement())
-  nombre    String
-  dias      String[] // LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO
-  usuarioId Int
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  tareas    Tarea[]
+  id            Int         @id @default(autoincrement())
+  nombre        String      @db.VarChar(100)
+  dias          DiaSemana[]
+  creadoEn      DateTime    @default(now()) @map("creado_en")
+  actualizadoEn DateTime    @updatedAt @map("actualizado_en")
+  usuarioId     Int         @map("usuario_id")
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tareas        Tarea[]
+
+  @@index([usuarioId])
+  @@map("rutinas")
+}
+
+// Registro del cumplimiento de una tarea de rutina en una fecha concreta.
+model Cumplimiento {
+  id           Int      @id @default(autoincrement())
+  fecha        DateTime @db.Date
+  completadoEn DateTime @default(now()) @map("completado_en")
+  tareaId      Int      @map("tarea_id")
+  tarea        Tarea    @relation(fields: [tareaId], references: [id], onDelete: Cascade)
+
+  @@unique([tareaId, fecha])
+  @@map("cumplimientos")
 }
 
 model Horario {
-  id         Int     @id @default(autoincrement())
-  dia        String  // LUNES … DOMINGO
-  horaInicio String  // Formato HH:mm
-  horaFin    String  // Formato HH:mm
-  actividad  String
-  usuarioId  Int
-  usuario    Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id            Int       @id @default(autoincrement())
+  dia           DiaSemana
+  horaInicio    String    @db.VarChar(5) @map("hora_inicio")
+  horaFin       String    @db.VarChar(5) @map("hora_fin")
+  actividad     String    @db.VarChar(120)
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+  actualizadoEn DateTime  @updatedAt @map("actualizado_en")
+  usuarioId     Int       @map("usuario_id")
+  usuario       Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, dia])
+  @@map("horarios")
 }

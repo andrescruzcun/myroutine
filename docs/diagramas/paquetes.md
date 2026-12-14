@@ -16,14 +16,17 @@ flowchart TB
 
         subgraph BACK["📦 backend"]
             direction TB
-            IDX["index.ts"]
+            IDX["index.ts · app.ts"]
             ROU["📦 routes"]
+            MID["📦 middlewares"]
+            SCH["📦 schemas"]
             CON["📦 controllers"]
             SER["📦 services"]
             REP["📦 repositories"]
-            MID["📦 middlewares"]
+            UTI["📦 utils"]
             CFG["📦 config"]
             PRI["📦 prisma"]
+            TST["📦 tests"]
         end
 
         DBS["📦 database"]
@@ -38,9 +41,12 @@ flowchart TB
     IDX --> CFG
     ROU --> MID
     ROU --> CON
+    MID --> SCH
     CON --> SER
     SER --> REP
-    REP --> PRI
-    MID --> CFG
+    SER --> UTI
+    REP --> CFG
+    CFG --> PRI
+    TST -. "«prueba»" .-> IDX
     PRI -. "«genera»" .-> DBS
 ```

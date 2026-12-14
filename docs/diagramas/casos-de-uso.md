@@ -11,10 +11,10 @@ flowchart LR
     subgraph S["Sistema MyRoutine"]
         direction TB
         CU01(["CU-01 Registrarse"])
-        CU02(["CU-02 Iniciar sesión"])
+        CU02(["CU-02 Iniciar y cerrar sesión"])
         CU03(["CU-03 Crear tarea"])
         CU04(["CU-04 Editar o eliminar tarea"])
-        CU05(["CU-05 Marcar tarea completada"])
+        CU05(["CU-05 Cambiar estado de una tarea"])
         CU06(["CU-06 Gestionar rutina"])
         CU07(["CU-07 Gestionar horario"])
         CU08(["CU-08 Recibir recordatorio"])

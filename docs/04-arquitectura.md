@@ -79,9 +79,10 @@ Regla de dependencia: cada capa solo conoce a la capa inmediatamente inferior.
 |---|---|---|
 | auth | Registro, inicio de sesión, emisión y validación de JWT | usuarios |
 | usuarios | Perfil del usuario | — |
-| tareas | CRUD de tareas, cambio de estado y cálculo del progreso diario | auth |
+| tareas | CRUD de tareas puntuales, cambio de estado (incluido el cumplimiento por fecha de las tareas de rutina) y cálculo del progreso diario | auth |
 | rutinas | CRUD de rutinas y asociación de sus tareas | auth, tareas |
-| horarios | Bloques de horario | auth |
+| horarios | CRUD de bloques de horario | auth |
+| salud | Verificación del servicio y de la conexión a la base de datos | — |
 
 ### 3.2 Módulos de los clientes
 
@@ -104,15 +105,54 @@ El [índice de diagramas](diagramas/README.md) reúne todos los diagramas de la 
 | 3 | PostgreSQL + Prisma | Modelo relacional, migraciones versionadas | 2026-12-09 |
 | 4 | Recordatorios como notificaciones locales de los clientes | Evita mantener un servicio de envío en el servidor y funciona aunque la API no esté activa | 2026-12-09 |
 | 5 | Progreso diario calculado en el backend | Un único cálculo, idéntico en los tres clientes | 2026-12-09 |
-| 6 | Rutinas como agrupación de tareas, sin generación automática | Modelo de datos simple; el cliente presenta las tareas de la rutina en los días indicados | 2026-12-09 |
+| 6 | Rutinas como agrupación de tareas plantilla, sin generación automática de tareas | Modelo de datos simple; el backend incluye las tareas de la rutina entre las tareas de cada día configurado | 2026-12-09 |
+| 7 | Cumplimiento de tareas de rutina registrado por fecha (entidad `Cumplimiento`) | Completar una tarea de rutina un día no debe afectar a los demás días en que se repite | 2026-12-14 |
+| 8 | Cambio de estado reversible con `PATCH /tareas/:id/estado` | Permite devolver una tarea a pendiente y separa el cambio de estado de la edición de datos | 2026-12-14 |
+| 9 | Recursos de otros usuarios responden 404 | No revela la existencia de datos ajenos (RNF-02) | 2026-12-14 |
+| 10 | Validación de entrada con Zod en la capa de presentación | Rechaza datos inválidos antes de llegar a la lógica de negocio y unifica los mensajes de error | 2026-12-14 |
+| 11 | `bcryptjs` en lugar de `bcrypt` nativo | Implementación en JavaScript puro, sin compilación nativa en Windows, compatible con los hashes de bcrypt | 2026-12-14 |
+| 12 | Despliegue de la API en Render y de PostgreSQL en Neon | Planes gratuitos sin tarjeta; la base de datos de Neon no expira (ver [07-despliegue.md](07-despliegue.md)) | 2026-12-14 |
 
 ## 5. Organización del código
 
 Cada módulo del backend sigue el mismo recorrido de una petición:
 
-1. `routes/` recibe la petición HTTP y la dirige al controlador correspondiente.
-2. `controllers/` extrae los datos de la petición y delega en el servicio.
-3. `services/` aplica las reglas de negocio y validaciones.
-4. `repositories/` ejecuta las consultas a PostgreSQL mediante Prisma.
+1. `routes/` define el endpoint y encadena los middlewares de autenticación y validación.
+2. `middlewares/` verifica el JWT (`autenticacion.ts`) y valida la entrada con los esquemas de `schemas/` (`validar.ts`).
+3. `controllers/` toma los datos ya validados y delega en el servicio.
+4. `services/` aplica las reglas de negocio.
+5. `repositories/` ejecuta las consultas a PostgreSQL mediante Prisma.
+6. Cualquier error se traduce en `middlewares/manejoErrores.ts` a una respuesta JSON uniforme.
 
-La autenticación se resuelve en `middlewares/` antes de llegar al controlador, de modo que ninguna capa de negocio depende de detalles de HTTP.
+Ninguna capa de negocio depende de detalles de HTTP, y ninguna capa superior accede directamente a la base de datos.
+
+### 5.1 Ejemplo: cambio de estado de una tarea
+
+```ts
+// routes/tarea.routes.ts — presentación
+tareaRoutes.patch('/:id/estado', validar(idParamSchema, 'params'), validar(cambiarEstadoSchema), tareaController.cambiarEstado);
+
+// services/tarea.service.ts — negocio
+if (!tarea.rutina) {
+  return aRespuesta(await tareaRepository.actualizar(id, { completada: datos.completada }));
+}
+const fechaTexto = datos.fecha ?? fechaActual();
+if (!tarea.rutina.dias.includes(diaSemana(fechaTexto))) {
+  throw HttpError.solicitudInvalida(`La rutina "${tarea.rutina.nombre}" no se repite el ${fechaTexto}`);
+}
+
+// repositories/tarea.repository.ts — acceso a datos
+registrarCumplimiento(tareaId: number, fecha: Date) {
+  return prisma.cumplimiento.upsert({
+    where: { tareaId_fecha: { tareaId, fecha } },
+    create: { tareaId, fecha },
+    update: {},
+  });
+}
+```
+
+Código completo: [`backend/src`](../backend/src).
+
+## 6. Pruebas
+
+Las pruebas de integración ([`backend/tests/api.test.ts`](../backend/tests/api.test.ts)) ejercitan la API completa contra PostgreSQL: autenticación, validación de datos, tareas puntuales, cumplimiento por fecha en rutinas, progreso diario, horarios y aislamiento entre usuarios. Se ejecutan con `npm test` (ver [06-guia-desarrollo.md](06-guia-desarrollo.md)).

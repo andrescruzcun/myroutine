@@ -1,6 +1,6 @@
 # Documentación de MyRoutine
 
-Documentación de análisis y diseño del sistema.
+Documentación de análisis, diseño, desarrollo y despliegue del sistema.
 
 | Documento | Contenido |
 |---|---|
@@ -8,7 +8,9 @@ Documentación de análisis y diseño del sistema.
 | [02-actores.md](02-actores.md) | Usuarios objetivo, actores, roles y contexto operativo |
 | [03-casos-de-uso.md](03-casos-de-uso.md) | Casos de uso y su especificación |
 | [04-arquitectura.md](04-arquitectura.md) | Modelo 4+1, estilo arquitectónico, estructura modular y decisiones |
-| [05-api.md](05-api.md) | Contrato de la API REST |
+| [05-api.md](05-api.md) | Contrato de la API REST: endpoints, recursos, reglas de negocio y errores |
+| [06-guia-desarrollo.md](06-guia-desarrollo.md) | Ejecución y pruebas de la API en un equipo de desarrollo |
+| [07-despliegue.md](07-despliegue.md) | Despliegue público de la API y la base de datos, operación y límites |
 | [diagramas/](diagramas/) | Diagramas UML y de arquitectura |
 
 ## Flujo de contribución

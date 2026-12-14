@@ -1,16 +1,19 @@
-// Punto de entrada del backend de MyRoutine.
-import 'dotenv/config';
-import cors from 'cors';
-import express from 'express';
+import { app } from './app.js';
+import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
 
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-// Verificación de estado del servicio
-app.get('/api/salud', (_req, res) => {
-  res.json({ estado: 'ok', servicio: 'myroutine-api' });
+const servidor = app.listen(env.PORT, () => {
+  console.log(`API MyRoutine escuchando en http://localhost:${env.PORT}/api`);
 });
 
-const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(`API MyRoutine en http://localhost:${PORT}/api`));
+// Cierre ordenado: deja de aceptar conexiones y libera la conexión a la base de datos.
+async function cerrar(senal: string) {
+  console.log(`${senal} recibido, cerrando el servidor...`);
+  servidor.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => cerrar('SIGINT'));
+process.on('SIGTERM', () => cerrar('SIGTERM'));

@@ -20,16 +20,20 @@ myroutine/
 ├── escritorio/   Cliente de escritorio (Electron, genera .exe)
 ├── movil/        Cliente móvil (React Native, genera .apk)
 ├── database/     Scripts SQL de la base de datos (PostgreSQL)
-└── docs/         Análisis, diseño y diagramas
+├── docs/         Análisis, diseño, diagramas, guía de desarrollo y despliegue
+├── docker-compose.yml   PostgreSQL para desarrollo local
+└── render.yaml          Configuración del despliegue de la API en Render
 ```
 
 ## Tecnologías
 
 | Capa | Tecnología |
 |---|---|
-| Base de datos | PostgreSQL |
-| Acceso a datos | Prisma ORM |
-| Backend / API | Node.js, Express, TypeScript |
+| Base de datos | PostgreSQL 16 |
+| Acceso a datos | Prisma ORM 7 |
+| Backend / API | Node.js 22, Express 5, TypeScript, Zod, JWT |
+| Pruebas | Vitest, Supertest |
+| Despliegue | Render (API), Neon (PostgreSQL) |
 | Web | React |
 | Escritorio | Electron |
 | Móvil | React Native |
@@ -37,7 +41,7 @@ myroutine/
 ## Requisitos previos
 
 - Node.js 20 o superior y npm
-- PostgreSQL 15 o superior
+- PostgreSQL 15 o superior, o Docker
 - Git
 - Para móvil: Android Studio (SDK de Android) o un dispositivo Android
 
@@ -48,12 +52,31 @@ myroutine/
    git clone https://github.com/andrescruzcun/myroutine.git
    cd myroutine
    ```
-2. Crear la base de datos: ver [database/README.md](database/README.md)
-3. Levantar el backend: ver [backend/README.md](backend/README.md)
-4. Ejecutar el cliente deseado:
+2. Levantar la base de datos y la API:
+   ```bash
+   docker compose up -d
+   cd backend
+   npm install
+   cp .env.example .env
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
+   La API queda en `http://localhost:3000/api`. El procedimiento completo, incluida la instalación sin Docker, está en la [guía de desarrollo](docs/06-guia-desarrollo.md).
+3. Ejecutar el cliente deseado:
    - Web: [web/README.md](web/README.md)
    - Escritorio: [escritorio/README.md](escritorio/README.md)
    - Móvil: [movil/README.md](movil/README.md)
+
+## Usuario de demostración
+
+| Correo | Contraseña |
+|---|---|
+| `demo@myroutine.com` | `MyRoutine2026` |
+
+## Despliegue
+
+La API se publica en Render y la base de datos en Neon, ambos en planes gratuitos. El procedimiento y la justificación están en [docs/07-despliegue.md](docs/07-despliegue.md).
 
 ## Ejecutables
 
@@ -71,4 +94,6 @@ Los instaladores se publican en la sección [Releases](https://github.com/andres
 - [Casos de uso](docs/03-casos-de-uso.md)
 - [Arquitectura](docs/04-arquitectura.md)
 - [API](docs/05-api.md)
+- [Guía de desarrollo local](docs/06-guia-desarrollo.md)
+- [Despliegue](docs/07-despliegue.md)
 - [Diagramas](docs/diagramas/)
