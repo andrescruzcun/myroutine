@@ -18,7 +18,7 @@ La aplicación queda disponible en `http://localhost:5173`.
 |---|---|---|
 | `VITE_API_URL` (archivo `.env`) | URL base de la API | `http://localhost:3000/api` |
 
-En producción se utiliza `VITE_API_URL=https://myroutine-api.onrender.com/api` en `web/.env.production`.
+En producción, Render define `VITE_API_URL=https://myroutine-api.onrender.com/api` durante el build del sitio estático (ver [docs/07-despliegue.md](../docs/07-despliegue.md#5-cliente-web-en-render)).
 
 ## Compilación
 
@@ -27,3 +27,7 @@ npm run build
 ```
 
 Los archivos estáticos se generan en `dist/`.
+
+## Versión publicada
+
+[`https://myroutine-web.onrender.com`](https://myroutine-web.onrender.com)

@@ -1,6 +1,6 @@
 # 07 · Despliegue
 
-Despliegue público de la API y de la base de datos para que los clientes web, de escritorio y móvil consuman un único servicio.
+Despliegue público de la API, de la base de datos y del cliente web, de modo que los clientes web, de escritorio y móvil consuman un único servicio.
 
 ## 1. Arquitectura de despliegue
 
@@ -8,7 +8,7 @@ Despliegue público de la API y de la base de datos para que los clientes web, d
 |---|---|---|---|
 | API REST (Node.js) | [Render](https://render.com) — Web Service | Free | Ejecuta el backend y expone `https://<servicio>.onrender.com/api` |
 | Base de datos | [Neon](https://neon.com) — PostgreSQL serverless | Free | Almacena los datos de todos los usuarios |
-| Cliente web | Render — Static Site (u otro hosting estático) | Free | Publica la compilación de React |
+| Cliente web | Render — Static Site | Free | Publica la compilación de React en `https://<sitio>.onrender.com` |
 | Cliente de escritorio | GitHub Releases | — | Distribuye `MyRoutine-Setup.exe` |
 | Cliente móvil | GitHub Releases | — | Distribuye `MyRoutine.apk` |
 
@@ -25,10 +25,11 @@ Criterios: costo cero sin tarjeta de crédito (restricción del proyecto), despl
 | Neon (Free) | 1 GB por proyecto y 100 horas de cómputo al mes; sin fecha de expiración; el cómputo se suspende tras 5 minutos de inactividad y se reactiva con la siguiente consulta | **Base de datos** |
 | Railway (Free) | Crédito de 1 USD al mes, insuficiente para un servicio activo todo el mes | Descartada |
 | Fly.io | Requiere tarjeta de crédito | Descartada |
-| Vercel (Hobby) | Despliega Express sin configuración como una función serverless con arranque en frío reducido; no incluye PostgreSQL propio | Descartada para la API: el modelo de función serverless se aparta del servidor de aplicaciones documentado en la arquitectura cliente-servidor. Opción válida para el cliente web. |
+| Vercel (Hobby) | Despliega Express sin configuración como una función serverless con arranque en frío reducido; no incluye PostgreSQL propio | Descartada para la API: el modelo de función serverless se aparta del servidor de aplicaciones documentado en la arquitectura cliente-servidor. Opción válida para el cliente web, descartada para centralizar la configuración en un solo Blueprint. |
+| Render Static Site (Free) | Sitios estáticos servidos desde CDN con HTTPS; no se suspenden por inactividad y no consumen horas de instancia | **Cliente web** |
 | Supabase (Free) | PostgreSQL de 500 MB; pausa el proyecto tras una semana sin actividad y requiere reactivación manual | Descartada: Neon se reactiva automáticamente con la siguiente consulta |
 
-Consecuencia aceptada: el servicio gratuito de Render se suspende tras 15 minutos sin tráfico. Se mitiga con una verificación periódica de `/api/salud/vivo` que lo mantiene activo (sección 6.1).
+Consecuencia aceptada: el servicio gratuito de Render se suspende tras 15 minutos sin tráfico. Se mitiga con una verificación periódica de `/api/salud/vivo` que lo mantiene activo (sección 7.1).
 
 ## 3. Base de datos en Neon
 
@@ -93,13 +94,38 @@ El nombre del subdominio puede variar si `myroutine-api` ya está en uso; la URL
 
 Las migraciones se ejecutan en la fase de build porque el comando de pre-despliegue de Render no está disponible en el plan gratuito.
 
-## 5. Conexión de los clientes
+## 5. Cliente web en Render
+
+El mismo archivo [`render.yaml`](../render.yaml) declara un segundo servicio, de tipo sitio estático, para el cliente web. Vite incorpora la URL de la API en el código compilado durante el build, por lo que `VITE_API_URL` se define como variable de entorno del sitio y no requiere un archivo `.env` en el repositorio.
+
+| Parámetro | Valor |
+|---|---|
+| Nombre | `myroutine-web` |
+| Tipo | Static Site |
+| Directorio raíz | `web` |
+| Build | `npm ci && npm run build` |
+| Directorio publicado | `dist` |
+| Variables de entorno | `NODE_VERSION=22`, `VITE_API_URL=https://myroutine-api.onrender.com/api` |
+| Reescritura | `/*` → `/index.html` (aplicación de una sola página) |
+| Despliegue automático | En cada commit a `main` que modifique `web/` |
+
+### Pasos
+
+1. En Render, abrir **Blueprints → myroutine** y ejecutar **Manual Sync** (o esperar la sincronización automática tras integrar el cambio en `main`). Render detecta el servicio `myroutine-web` y lo crea.
+2. Esperar a que el primer build finalice con estado **Live**.
+3. Abrir la URL del sitio (por ejemplo, `https://myroutine-web.onrender.com`) e iniciar sesión con el usuario de demostración.
+
+A diferencia del Web Service, el sitio estático no se suspende por inactividad ni consume las 750 horas de instancia del plan gratuito. La primera petición a la API sí puede tardar si esta estaba suspendida.
+
+Los navegadores aplican la política de mismo origen: el dominio del sitio difiere del de la API, por lo que esta debe autorizarlo mediante CORS. Con `CORS_ORIGIN=*` la autorización es inmediata; para restringirla, se asigna a `CORS_ORIGIN` la URL del sitio (varias URL se separan con comas, por ejemplo `https://myroutine-web.onrender.com,http://localhost:5173`).
+
+## 6. Conexión de los clientes
 
 Cada cliente define la URL base de la API en un único lugar de configuración, para alternar entre el entorno local y producción sin modificar código.
 
 | Cliente | Configuración | Valor en producción |
 |---|---|---|
-| Web (Vite + React) | `VITE_API_URL` en `web/.env.production` | `https://myroutine-api.onrender.com/api` |
+| Web (Vite + React) | `VITE_API_URL` en `web/.env` (local) o en el sitio estático de Render (producción) | `https://myroutine-api.onrender.com/api` |
 | Escritorio (Electron) | Constante o archivo de configuración del servicio de API | `https://myroutine-api.onrender.com/api` |
 | Móvil (Expo) | `EXPO_PUBLIC_API_URL` en `movil/.env` | `https://myroutine-api.onrender.com/api` |
 
@@ -108,11 +134,11 @@ Recomendaciones para los clientes:
 - Mostrar un indicador de carga en la primera petición, que puede tardar hasta un minuto si el servicio estaba suspendido.
 - Ante una respuesta `401`, eliminar el token y volver a la pantalla de inicio de sesión.
 
-## 6. Operación
+## 7. Operación
 
 | Tarea | Procedimiento |
 |---|---|
-| Publicar cambios | Integrar el Pull Request en `main`; Render despliega automáticamente. |
+| Publicar cambios | Integrar el Pull Request en `main`; Render despliega automáticamente la API y, si cambió `web/`, el cliente web. |
 | Verificar el servicio | `GET /api/salud` debe responder `200` con `"baseDatos": "conectada"`. `GET /api/salud/vivo` solo confirma que el proceso responde. |
 | Preparar una demostración | Abrir `/api/salud` y confirmar `"baseDatos": "conectada"`. |
 | Consultar registros | Panel de Render → servicio → **Logs**. |
@@ -121,7 +147,7 @@ Recomendaciones para los clientes:
 | Restaurar datos de demostración | `DATABASE_URL="CADENA_DE_NEON" npm run db:seed` desde `backend/`. |
 | Consultar la base de datos | Neon → **SQL Editor**, o `DATABASE_URL="CADENA_DE_NEON" npm run db:studio`. |
 
-### 6.1 Monitoreo y servicio activo
+### 7.1 Monitoreo y servicio activo
 
 Un monitor externo gratuito consulta `GET /api/salud/vivo` cada 10 minutos. Esto mantiene el servicio activo (evita la suspensión por inactividad), detecta caídas y deja un historial de disponibilidad que sirve como evidencia de RNF-06.
 
@@ -137,19 +163,19 @@ Un servicio activo de forma continua consume como máximo 744 horas al mes, dent
 
 Render envía su health check cada pocos segundos mientras el servicio está activo. Si esa verificación consultara la base de datos, el cómputo de Neon no se suspendería nunca y consumiría unas 180 horas de cómputo al mes (720 horas × 0,25 CU), por encima de las 100 del plan gratuito. Con `/api/salud/vivo`, Neon solo se activa ante peticiones reales y se suspende tras 5 minutos sin consultas; la primera consulta posterior tarda alrededor de un segundo adicional.
 
-## 7. Seguridad
+## 8. Seguridad
 
 - Las credenciales (`DATABASE_URL`, `JWT_SECRET`) solo existen como variables de entorno en Render y en los archivos `.env` locales, excluidos del repositorio por `.gitignore`.
 - La conexión a Neon exige TLS (`sslmode=require`) y la API se publica únicamente por HTTPS.
 - Las contraseñas se almacenan con bcrypt y los tokens JWT expiran según `JWT_EXPIRES_IN`.
 - La API aplica encabezados de seguridad HTTP con Helmet y limita el tamaño del cuerpo de las peticiones a 100 KB.
 
-## 8. Límites de los planes gratuitos
+## 9. Límites de los planes gratuitos
 
 | Límite | Efecto en MyRoutine |
 |---|---|
-| Render: suspensión tras 15 minutos sin tráfico | Evitada con la verificación periódica de la sección 6.1 |
-| Render: 750 horas de instancia al mes | Suficiente para el servicio activo de forma continua (un mes tiene como máximo 744 horas); no deben crearse otros servicios gratuitos en la misma cuenta |
+| Render: suspensión tras 15 minutos sin tráfico | Evitada con la verificación periódica de la sección 7.1 |
+| Render: 750 horas de instancia al mes | Suficiente para el servicio activo de forma continua (un mes tiene como máximo 744 horas); no deben crearse otros Web Services gratuitos en la misma cuenta. El sitio estático no consume estas horas |
 | Neon: 1 GB de almacenamiento | Muy superior al volumen de datos esperado |
 | Neon: 100 horas de cómputo (CU-hora) al mes | Suficiente: las verificaciones automáticas usan `/api/salud/vivo` y no activan la base de datos, por lo que el cómputo solo se consume durante el uso real. Si se agota, el cómputo se suspende hasta el mes siguiente sin pérdida de datos |
 
