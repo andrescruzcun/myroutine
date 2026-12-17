@@ -1,4 +1,4 @@
-# Blueprint de Render para la API de MyRoutine.
+# Blueprint de Render para la API y el cliente web de MyRoutine.
 # Documentación del despliegue: docs/07-despliegue.md
 services:
   - type: web
@@ -24,3 +24,23 @@ services:
         value: "*"
       - key: ZONA_HORARIA
         value: America/Bogota
+
+  - type: web
+    name: myroutine-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - web/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://myroutine-api.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

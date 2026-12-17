@@ -22,7 +22,7 @@ myroutine/
 ├── database/     Scripts SQL de la base de datos (PostgreSQL)
 ├── docs/         Análisis, diseño, diagramas, guía de desarrollo y despliegue
 ├── docker-compose.yml   PostgreSQL para desarrollo local
-└── render.yaml          Configuración del despliegue de la API en Render
+└── render.yaml          Configuración del despliegue de la API y del cliente web en Render
 ```
 
 ## Tecnologías
@@ -33,7 +33,7 @@ myroutine/
 | Acceso a datos | Prisma ORM 7 |
 | Backend / API | Node.js 22, Express 5, TypeScript, Zod, JWT |
 | Pruebas | Vitest, Supertest |
-| Despliegue | Render (API), Neon (PostgreSQL) |
+| Despliegue | Render (API y cliente web), Neon (PostgreSQL) |
 | Web | React |
 | Escritorio | Electron |
 | Móvil | React Native |
@@ -76,10 +76,11 @@ myroutine/
 
 ## Despliegue
 
-La API se publica en Render y la base de datos en Neon, ambos en planes gratuitos. El procedimiento y la justificación están en [docs/07-despliegue.md](docs/07-despliegue.md).
+La API y el cliente web se publican en Render y la base de datos en Neon, todos en planes gratuitos. El procedimiento y la justificación están en [docs/07-despliegue.md](docs/07-despliegue.md).
 
 | Recurso | URL |
 |---|---|
+| Cliente web | [`https://myroutine-web.onrender.com`](https://myroutine-web.onrender.com) |
 | URL base de la API | `https://myroutine-api.onrender.com/api` |
 | Verificación de estado | [`https://myroutine-api.onrender.com/api/salud`](https://myroutine-api.onrender.com/api/salud) |
 
