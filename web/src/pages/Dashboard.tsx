@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+
 import {
   obtenerTareas,
   obtenerProgreso,
   cambiarEstadoTarea,
+  crearTarea,
+  editarTarea,
+  eliminarTarea,
 } from '../services/api'
-import type { Usuario, Tarea, Progreso } from '../services/api'
+
+import type {
+  Usuario,
+  Tarea,
+  Progreso,
+  DatosTarea,
+} from '../services/api'
 
 interface DashboardProps {
   token: string
@@ -29,6 +40,9 @@ function Dashboard({
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
   const [actualizando, setActualizando] = useState(false)
+
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState<Tarea | null>(null)
 
   useEffect(() => {
     let activo = true
@@ -63,12 +77,126 @@ function Dashboard({
     }
   }, [token, fecha, revision])
 
+  function recargarAgenda() {
+    setProgreso(null)
+    setError('')
+    setRevision((valor) => valor + 1)
+  }
+
+  function abrirFormulario(tarea: Tarea | null) {
+    setEditando(tarea)
+    setMostrarFormulario(true)
+    setError('')
+  }
+
+  function cerrarFormulario() {
+    setMostrarFormulario(false)
+    setEditando(null)
+  }
+
+  async function guardarTarea(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setError('')
+
+    const formulario = new FormData(evento.currentTarget)
+
+    const datos: DatosTarea = {
+      titulo: String(formulario.get('titulo')).trim(),
+      descripcion: String(formulario.get('descripcion')).trim() || null,
+      fecha: String(formulario.get('fechaTarea')),
+      hora: String(formulario.get('hora')) || null,
+      prioridad: formulario.get('prioridad') as Tarea['prioridad'],
+    }
+
+    if (!datos.titulo) {
+      setError('El título de la tarea es obligatorio.')
+      return
+    }
+
+    setActualizando(true)
+
+    try {
+      if (editando) {
+        await editarTarea(token, editando.id, datos)
+      } else {
+        await crearTarea(token, datos)
+      }
+
+      cerrarFormulario()
+      setFecha(datos.fecha)
+      recargarAgenda()
+
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo guardar la tarea.'
+      )
+    } finally {
+      setActualizando(false)
+    }
+  }
+
+  async function manejarEstado(tarea: Tarea) {
+    setActualizando(true)
+    setError('')
+
+    try {
+      await cambiarEstadoTarea(
+        token,
+        tarea.id,
+        !tarea.completada,
+        fecha
+      )
+
+      recargarAgenda()
+
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo actualizar la tarea.'
+      )
+    } finally {
+      setActualizando(false)
+    }
+  }
+
+  async function manejarEliminar(tarea: Tarea) {
+    const confirmar = window.confirm(
+      `¿Deseas eliminar la tarea "${tarea.titulo}"?`
+    )
+
+    if (!confirmar) return
+
+    setActualizando(true)
+    setError('')
+
+    try {
+      await eliminarTarea(token, tarea.id)
+      recargarAgenda()
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo eliminar la tarea.'
+      )
+    } finally {
+      setActualizando(false)
+    }
+  }
+
   return (
     <main className="dashboard">
 
       <header className="dashboard-header">
         <h1>MyRoutine</h1>
-        <button onClick={cerrarSesion}>Cerrar sesión</button>
+        <button
+          onClick={cerrarSesion}
+          disabled={actualizando}
+        >
+          Cerrar sesión
+        </button>
       </header>
 
       <h2>¡Bienvenido, {usuario.nombre}!</h2>
@@ -80,27 +208,25 @@ function Dashboard({
           id="fecha"
           type="date"
           value={fecha}
-          disabled={actualizando}
+          disabled={actualizando || mostrarFormulario}
           onChange={(e) => {
             if (e.target.value) {
               setFecha(e.target.value)
-              setProgreso(null)
               setTareas([])
-              setError('')
+              recargarAgenda()
             }
           }}
         />
 
-        <button disabled={actualizando} onClick={() => {
-          setProgreso(null)
-          setError('')
-          setRevision((valor) => valor + 1)
-        }}>
+        <button
+          disabled={actualizando || mostrarFormulario}
+          onClick={recargarAgenda}
+        >
           Actualizar
         </button>
       </div>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="error-message">{error}</p>}
 
       {!progreso && !error && <p>Cargando agenda...</p>}
 
@@ -131,9 +257,103 @@ function Dashboard({
           </section>
 
           <section className="task-panel">
-            <h2>Mi agenda</h2>
 
-            {tareas.length === 0 && (
+            <div className="task-panel-header">
+              <h2>Mi agenda</h2>
+
+              <button
+                disabled={actualizando || mostrarFormulario}
+                onClick={() => abrirFormulario(null)}
+              >
+                + Nueva tarea
+              </button>
+            </div>
+
+            {mostrarFormulario && (
+              <form
+                className="task-form"
+                onSubmit={guardarTarea}
+                key={editando?.id ?? 'nueva'}
+              >
+                <h3>
+                  {editando ? 'Editar tarea' : 'Nueva tarea'}
+                </h3>
+
+                <fieldset disabled={actualizando}>
+
+                  <label htmlFor="titulo">Título</label>
+                  <input
+                    id="titulo"
+                    name="titulo"
+                    defaultValue={editando?.titulo ?? ''}
+                    maxLength={120}
+                    required
+                  />
+
+                  <label htmlFor="descripcion">Descripción opcional</label>
+                  <textarea
+                    id="descripcion"
+                    name="descripcion"
+                    defaultValue={editando?.descripcion ?? ''}
+                    maxLength={500}
+                    rows={3}
+                  />
+
+                  <div className="task-form-grid">
+
+                    <div>
+                      <label htmlFor="fechaTarea">Fecha</label>
+                      <input
+                        id="fechaTarea"
+                        name="fechaTarea"
+                        type="date"
+                        defaultValue={editando?.fecha ?? fecha}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="hora">Hora opcional</label>
+                      <input
+                        id="hora"
+                        name="hora"
+                        type="time"
+                        defaultValue={editando?.hora ?? ''}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="prioridad">Prioridad</label>
+                      <select
+                        id="prioridad"
+                        name="prioridad"
+                        defaultValue={editando?.prioridad ?? 'MEDIA'}
+                      >
+                        <option value="BAJA">Baja</option>
+                        <option value="MEDIA">Media</option>
+                        <option value="ALTA">Alta</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="task-actions">
+                    <button type="submit">
+                      {actualizando ? 'Guardando...' : 'Guardar tarea'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={cerrarFormulario}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            )}
+
+            {tareas.length === 0 && !mostrarFormulario && (
               <p>No hay tareas programadas para esta fecha.</p>
             )}
 
@@ -141,27 +361,55 @@ function Dashboard({
               <article className="task-item" key={tarea.id}>
                 <div>
                   <span>{tarea.hora || 'Sin hora'}</span>
+
                   <h3 className={tarea.completada ? 'task-done' : ''}>
                     <label className="task-check">
-                        <input
+                      <input
                         type="checkbox"
                         checked={tarea.completada}
-                        disabled={actualizando}
+                        disabled={actualizando || mostrarFormulario}
                         onChange={() => manejarEstado(tarea)}
-                        />
-                        {tarea.titulo}
+                      />
+                      {tarea.titulo}
                     </label>
-                    </h3>
+                  </h3>
+
+                  {tarea.descripcion && <p>{tarea.descripcion}</p>}
+
                   <p>Prioridad: {tarea.prioridad}</p>
+
+                  {tarea.tipo === 'RUTINA' && <p>Tarea recurrente</p>}
                 </div>
 
-                <span className={
-                  tarea.completada
-                    ? 'status completed'
-                    : 'status pending'
-                }>
-                  {tarea.completada ? 'Completada' : 'Pendiente'}
-                </span>
+                <div className="task-actions">
+                  <span className={
+                    tarea.completada
+                      ? 'status completed'
+                      : 'status pending'
+                  }>
+                    {tarea.completada ? 'Completada' : 'Pendiente'}
+                  </span>
+
+                  {tarea.tipo === 'PUNTUAL' && (
+                    <>
+                      <button
+                        className="secondary-button"
+                        disabled={actualizando || mostrarFormulario}
+                        onClick={() => abrirFormulario(tarea)}
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        className="danger-button"
+                        disabled={actualizando || mostrarFormulario}
+                        onClick={() => manejarEliminar(tarea)}
+                      >
+                        Eliminar
+                      </button>
+                    </>
+                  )}
+                </div>
               </article>
             ))}
           </section>
@@ -169,30 +417,6 @@ function Dashboard({
       )}
     </main>
   )
-  async function manejarEstado(tarea: Tarea) {
-  setActualizando(true)
-  setError('')
-
-  try {
-    await cambiarEstadoTarea(
-      token,
-      tarea.id,
-      !tarea.completada,
-      fecha
-    )
-
-    setProgreso(null)
-    setRevision((valor) => valor + 1)
-  } catch (error) {
-    setError(
-      error instanceof Error
-        ? error.message
-        : 'No se pudo actualizar la tarea.'
-    )
-  } finally {
-    setActualizando(false)
-  }
-}
 }
 
 export default Dashboard
