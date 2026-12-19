@@ -201,7 +201,7 @@ export async function crearTarea(
 export async function editarTarea(
   token: string,
   id: number,
-  datos: DatosTarea
+  datos: Partial<DatosTarea>
 ): Promise<Tarea> {
 
   const respuesta = await fetch(`${API_URL}/tareas/${id}`, {
@@ -235,4 +235,105 @@ export async function eliminarTarea(
   if (!respuesta.ok) {
     throw new Error('No se pudo eliminar la tarea.')
   }
+}
+
+export type DiaSemana =
+  | 'LUNES'
+  | 'MARTES'
+  | 'MIERCOLES'
+  | 'JUEVES'
+  | 'VIERNES'
+  | 'SABADO'
+  | 'DOMINGO'
+
+export type DatosActividad = Omit<DatosTarea, 'fecha'>
+
+export interface ActividadRutina extends DatosActividad {
+  id: number
+}
+
+export interface Rutina {
+  id: number
+  nombre: string
+  dias: DiaSemana[]
+  tareas: ActividadRutina[]
+}
+
+export interface DatosRutina {
+  nombre: string
+  dias: DiaSemana[]
+}
+
+async function solicitudRutina(
+  token: string,
+  ruta: string,
+  metodo: string,
+  datos?: DatosRutina | DatosActividad
+): Promise<Response> {
+
+  const respuesta = await fetch(`${API_URL}${ruta}`, {
+    method: metodo,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: datos ? JSON.stringify(datos) : undefined,
+  })
+
+  if (!respuesta.ok) {
+    throw new Error(
+      `No se pudo completar la operación (${respuesta.status}).`
+    )
+  }
+
+  return respuesta
+}
+
+export async function obtenerRutinas(
+  token: string
+): Promise<Rutina[]> {
+
+  const respuesta = await solicitudRutina(
+    token, '/rutinas', 'GET'
+  )
+
+  return respuesta.json()
+}
+
+export async function guardarRutina(
+  token: string,
+  id: number | null,
+  datos: DatosRutina
+): Promise<void> {
+
+  await solicitudRutina(
+    token,
+    id === null ? '/rutinas' : `/rutinas/${id}`,
+    id === null ? 'POST' : 'PUT',
+    datos
+  )
+}
+
+export async function agregarActividad(
+  token: string,
+  rutinaId: number,
+  datos: DatosActividad
+): Promise<void> {
+
+  await solicitudRutina(
+    token,
+    `/rutinas/${rutinaId}/tareas`,
+    'POST',
+    datos
+  )
+}
+
+export async function eliminarRutina(
+  token: string,
+  id: number
+): Promise<void> {
+
+  await solicitudRutina(
+    token, `/rutinas/${id}`, 'DELETE'
+  )
 }

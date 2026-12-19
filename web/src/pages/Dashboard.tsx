@@ -17,6 +17,8 @@ import type {
   DatosTarea,
 } from '../services/api'
 
+import Rutinas from './Rutinas'
+
 interface DashboardProps {
   token: string
   usuario: Usuario
@@ -43,6 +45,7 @@ function Dashboard({
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState<Tarea | null>(null)
+  const [vistaRutinas, setVistaRutinas] = useState(false)
 
   useEffect(() => {
     let activo = true
@@ -186,17 +189,40 @@ function Dashboard({
     }
   }
 
+  if (vistaRutinas) {
+  return (
+    <Rutinas
+      token={token}
+      volver={() => {
+        setVistaRutinas(false)
+        recargarAgenda()
+      }}
+    />
+  )
+}
+
   return (
     <main className="dashboard">
 
       <header className="dashboard-header">
         <h1>MyRoutine</h1>
-        <button
-          onClick={cerrarSesion}
-          disabled={actualizando}
-        >
-          Cerrar sesión
-        </button>
+
+        <div className="task-actions">
+          <button
+            className="secondary-button"
+            disabled={actualizando || mostrarFormulario}
+            onClick={() => setVistaRutinas(true)}
+          >
+            Mis rutinas
+          </button>
+
+          <button
+            onClick={cerrarSesion}
+            disabled={actualizando}
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </header>
 
       <h2>¡Bienvenido, {usuario.nombre}!</h2>
