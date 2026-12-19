@@ -219,3 +219,177 @@ button:disabled {
   text-decoration: line-through;
   color: #64748b;
 }
+
+.auth-switch {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.link-button {
+  background: transparent;
+  color: #047857;
+  padding: 4px 8px;
+}
+
+.link-button:hover {
+  background: transparent;
+  color: #065f46;
+  text-decoration: underline;
+}
+
+.success-message {
+  color: #065f46;
+  background-color: #d1fae5;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.task-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.task-panel-header h2 {
+  margin: 0;
+}
+
+.task-form {
+  padding: 24px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.task-form h3 {
+  margin-top: 0;
+}
+
+.task-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.task-form label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.task-form textarea,
+.task-form select {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: white;
+  margin-bottom: 16px;
+  color: #1e293b;
+}
+
+.task-form textarea {
+  resize: vertical;
+}
+
+.task-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.secondary-button {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.secondary-button:hover {
+  background-color: #cbd5e1;
+}
+
+.danger-button {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.danger-button:hover {
+  background-color: #fecaca;
+}
+
+.error-message {
+  padding: 12px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .task-form {
+    padding: 16px;
+  }
+}
+
+.routine-card {
+  margin-bottom: 20px;
+}
+
+.routine-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.routine-days label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.routine-days input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #047857;
+}
+
+.routine-day-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.routine-day-list span {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.add-activity-button {
+  margin-top: 18px;
+}
