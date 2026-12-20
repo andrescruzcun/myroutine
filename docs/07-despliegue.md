@@ -90,6 +90,7 @@ El nombre del subdominio puede variar si `myroutine-api` ya está en uso; la URL
 | `JWT_SECRET` | Generada por Render (secreta) |
 | `JWT_EXPIRES_IN` | `7d` |
 | `CORS_ORIGIN` | `*` mientras se desarrollan los clientes; al publicar el cliente web puede restringirse a su dominio. Las aplicaciones de escritorio y móvil no dependen de CORS. |
+| `TRUST_PROXY` | `true`: la API está detrás del proxy de Render y obtiene la IP del cliente de `X-Forwarded-For`, necesaria para los límites de solicitudes por IP |
 | `ZONA_HORARIA` | `America/Bogota` |
 
 Las migraciones se ejecutan en la fase de build porque el comando de pre-despliegue de Render no está disponible en el plan gratuito.
@@ -168,7 +169,20 @@ Render envía su health check cada pocos segundos mientras el servicio está act
 - Las credenciales (`DATABASE_URL`, `JWT_SECRET`) solo existen como variables de entorno en Render y en los archivos `.env` locales, excluidos del repositorio por `.gitignore`.
 - La conexión a Neon exige TLS (`sslmode=require`) y la API se publica únicamente por HTTPS.
 - Las contraseñas se almacenan con bcrypt y los tokens JWT expiran según `JWT_EXPIRES_IN`.
-- La API aplica encabezados de seguridad HTTP con Helmet y limita el tamaño del cuerpo de las peticiones a 100 KB.
+- La API aplica encabezados de seguridad HTTP con Helmet, limita el tamaño del cuerpo de las peticiones a 100 KB (`413` si se supera) y marca sus respuestas con `Cache-Control: no-store` para que los datos personales no queden en cachés intermedias.
+- Los tokens se firman y se verifican exclusivamente con HS256; se rechaza cualquier token con otro algoritmo, incluido `none`.
+- El inicio de sesión ejecuta la comparación bcrypt aunque el correo no exista, de modo que el tiempo de respuesta no permite deducir qué correos están registrados.
+- Límites de solicitudes por IP (`express-rate-limit`), con respuesta `429` y encabezados `RateLimit`:
+
+| Alcance | Límite |
+|---|---|
+| Toda la API, excepto `/salud` y `/salud/vivo` | 300 solicitudes por minuto |
+| `POST /auth/login` | 10 intentos fallidos cada 15 minutos (los inicios exitosos no se contabilizan) |
+| `POST /auth/registro` | 20 registros por hora |
+
+Los contadores se mantienen en la memoria del proceso, suficiente para una única instancia; con varias instancias se requeriría un almacén compartido como Redis. Con `TRUST_PROXY=true` la IP se toma del primer valor de `X-Forwarded-For`, que el cliente puede alterar: los límites contienen los intentos automatizados comunes, pero no sustituyen a una contraseña robusta. Si se conoce el número exacto de proxies de la plataforma, puede indicarse en `TRUST_PROXY` en lugar de `true`.
+
+- CORS admite cualquier origen (`CORS_ORIGIN=*`). Dado que la autenticación usa el encabezado `Authorization` y no cookies, un sitio externo no puede realizar peticiones autenticadas en nombre del usuario, y la configuración abierta evita bloquear al cliente de escritorio, cuyo origen no es un dominio web.
 
 ## 9. Límites de los planes gratuitos
 

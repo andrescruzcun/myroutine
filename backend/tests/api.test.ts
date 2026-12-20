@@ -1,6 +1,8 @@
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import { prisma } from '../src/config/prisma.js';
 
 const api = request(app);
@@ -152,5 +154,38 @@ describe('Aislamiento entre usuarios', () => {
     await api.get(`/api/tareas/${ajena.body.id}`).set(auth()).expect(404);
     await api.delete(`/api/tareas/${ajena.body.id}`).set(auth()).expect(404);
     await prisma.usuario.deleteMany({ where: { correo: otro } });
+  });
+});
+
+describe('Medidas de seguridad', () => {
+  it('rechaza tokens firmados con un algoritmo distinto de HS256', async () => {
+    const sinFirma = jwt.sign({}, '', { algorithm: 'none', subject: '1' });
+    await api.get('/api/usuarios/me').set({ Authorization: `Bearer ${sinFirma}` }).expect(401);
+    const hs512 = jwt.sign({}, env.JWT_SECRET, { algorithm: 'HS512', subject: '1' });
+    await api.get('/api/usuarios/me').set({ Authorization: `Bearer ${hs512}` }).expect(401);
+  });
+
+  it('evita el almacenamiento en caché de las respuestas de la API', async () => {
+    const r = await api.get('/api/usuarios/me').set(auth()).expect(200);
+    expect(r.headers['cache-control']).toBe('no-store');
+  });
+
+  it('responde 413 cuando el cuerpo supera el tamaño permitido', async () => {
+    const r = await api.post('/api/tareas').set(auth()).send({ titulo: 'x'.repeat(200 * 1024) }).expect(413);
+    expect(r.body).toHaveProperty('error');
+  });
+
+  it('no limita los inicios de sesión exitosos', async () => {
+    for (let i = 0; i < 12; i++) {
+      await api.post('/api/auth/login').send({ correo, contrasena }).expect(200);
+    }
+  });
+
+  it('bloquea con 429 tras repetidos intentos fallidos de inicio de sesión', async () => {
+    let ultimo = 0;
+    for (let i = 0; i < 11; i++) {
+      ultimo = (await api.post('/api/auth/login').send({ correo, contrasena: 'incorrecta' })).status;
+    }
+    expect(ultimo).toBe(429);
   });
 });

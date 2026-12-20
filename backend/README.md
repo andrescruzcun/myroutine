@@ -80,6 +80,7 @@ La guía completa (instalación de PostgreSQL, Docker y pruebas con ejemplos) es
 | `JWT_SECRET` | Clave de firma de los tokens (mínimo 32 caracteres) | — (obligatoria) |
 | `JWT_EXPIRES_IN` | Vigencia de los tokens | `1d` |
 | `CORS_ORIGIN` | Orígenes permitidos, separados por comas | `*` |
+| `TRUST_PROXY` | Proxies inversos de confianza (`false`, `true` o número de saltos) | `true` |
 | `ZONA_HORARIA` | Zona horaria para la fecha actual | `America/Bogota` |
 
 La API valida estas variables al iniciar y se detiene con un mensaje claro si alguna falta o es inválida.

@@ -8,7 +8,7 @@ export const registroSchema = z.object({
 
 export const loginSchema = z.object({
   correo: z.email('Correo electrónico inválido').trim().toLowerCase(),
-  contrasena: z.string().min(1, 'La contraseña es obligatoria'),
+  contrasena: z.string().min(1, 'La contraseña es obligatoria').max(72),
 });
 
 export type RegistroDto = z.infer<typeof registroSchema>;

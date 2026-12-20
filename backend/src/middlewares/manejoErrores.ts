@@ -18,6 +18,12 @@ export function manejarErrores(error: unknown, _req: Request, res: Response, _ne
     return res.status(400).json({ error: 'El cuerpo de la petición no es un JSON válido' });
   }
 
+  // Errores del analizador de cuerpo (por ejemplo, 413 si supera el tamaño máximo)
+  const estado = (error as { status?: unknown })?.status;
+  if (typeof estado === 'number' && estado >= 400 && estado < 500) {
+    return res.status(estado).json({ error: estado === 413 ? 'El cuerpo de la petición supera el tamaño permitido' : 'Petición inválida' });
+  }
+
   console.error(error);
   res.status(500).json({ error: 'Error interno del servidor' });
 }

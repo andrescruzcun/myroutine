@@ -12,7 +12,7 @@ export function autenticar(req: Request, _res: Response, next: NextFunction) {
   }
 
   try {
-    const carga = jwt.verify(encabezado.slice(7), env.JWT_SECRET);
+    const carga = jwt.verify(encabezado.slice(7), env.JWT_SECRET, { algorithms: ['HS256'] });
     const id = typeof carga === 'object' ? Number(carga.sub) : NaN;
     if (!Number.isInteger(id)) throw new Error('Token sin sujeto');
     req.usuarioId = id;
