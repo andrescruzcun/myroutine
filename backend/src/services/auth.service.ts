@@ -7,8 +7,13 @@ import { HttpError } from '../utils/HttpError.js';
 
 const RONDAS_BCRYPT = 10;
 
+// Hash de referencia para comparar cuando el correo no existe, de modo que el tiempo de
+// respuesta no revele qué correos están registrados.
+const HASH_REFERENCIA = bcrypt.hashSync('contrasena-de-referencia', RONDAS_BCRYPT);
+
 function emitirToken(usuarioId: number) {
   return jwt.sign({}, env.JWT_SECRET, {
+    algorithm: 'HS256',
     subject: String(usuarioId),
     expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
   });
@@ -26,7 +31,7 @@ export const authService = {
 
   async iniciarSesion(datos: LoginDto) {
     const usuario = await usuarioRepository.buscarPorCorreo(datos.correo);
-    const valida = usuario !== null && (await bcrypt.compare(datos.contrasena, usuario.contrasena));
+    const valida = await bcrypt.compare(datos.contrasena, usuario?.contrasena ?? HASH_REFERENCIA);
 
     if (!usuario || !valida) {
       throw HttpError.noAutorizado('Correo o contraseña incorrectos');

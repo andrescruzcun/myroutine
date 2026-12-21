@@ -8,6 +8,12 @@ const esquemaEntorno = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   JWT_EXPIRES_IN: z.string().default('1d'),
   CORS_ORIGIN: z.string().default('*'),
+  // Proxies inversos de confianza: número de saltos, true (todos) o false (ninguno)
+  TRUST_PROXY: z
+    .string()
+    .regex(/^(true|false|\d+)$/, 'TRUST_PROXY debe ser true, false o un número entero')
+    .default('true')
+    .transform((v) => (v === 'true' ? true : v === 'false' ? false : Number(v))),
   ZONA_HORARIA: z.string().default('America/Bogota'),
 });
 

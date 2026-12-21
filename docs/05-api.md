@@ -165,6 +165,8 @@ Todas las respuestas de error usan el formato:
 | 401 | Token ausente, inválido o expirado; credenciales incorrectas |
 | 404 | Recurso inexistente o perteneciente a otro usuario |
 | 409 | Correo ya registrado |
+| 413 | Cuerpo de la petición mayor de 100 KB |
+| 429 | Límite de solicitudes excedido (ver [07-despliegue.md](07-despliegue.md), sección 8) |
 | 500 | Error interno |
 | 503 | Base de datos no disponible (`/salud`) |
 

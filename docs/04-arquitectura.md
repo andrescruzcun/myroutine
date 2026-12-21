@@ -46,7 +46,7 @@ Regla de dependencia: cada capa solo conoce a la capa inmediatamente inferior.
 | RF-07 Recordatorios | Notificaciones locales programadas por los clientes de escritorio y móvil a partir de la fecha y hora de cada tarea; el servidor no mantiene estado de recordatorios. |
 | RF-08 Progreso diario | Cálculo en la capa de negocio (`TareaService`), expuesto en `GET /tareas/progreso`, con el mismo resultado en todos los clientes. |
 | RNF-01 Portabilidad | La lógica reside en el servidor; los clientes solo presentan la información. |
-| RNF-02 Seguridad | Contraseñas con bcrypt y validación del JWT en un middleware común a todas las rutas protegidas. |
+| RNF-02 Seguridad | Contraseñas con bcrypt, validación del JWT (HS256) en un middleware común a todas las rutas protegidas y límites de solicitudes por IP en la autenticación. |
 | RNF-03 Rendimiento | Una petición cliente-servidor por operación y consultas resueltas en la capa de datos. |
 | RNF-05 Mantenibilidad | Separación en capas: cambiar la base de datos solo afecta a `repositories`. |
 | RNF-06 Disponibilidad | Un único servicio sin estado, desplegable en un plan gratuito con reinicio automático. |
@@ -114,6 +114,7 @@ El [índice de diagramas](diagramas/README.md) reúne todos los diagramas de la 
 | 12 | Despliegue de la API en Render y de PostgreSQL en Neon | Planes gratuitos sin tarjeta; la base de datos de Neon no expira (ver [07-despliegue.md](07-despliegue.md)) | 2026-12-14 |
 | 13 | Verificación periódica de `/api/salud/vivo` cada 10 minutos | Mantiene activo el servicio gratuito de Render, detecta caídas y registra la disponibilidad (RNF-06) | 2026-12-14 |
 | 14 | Verificación de actividad (`/api/salud/vivo`) separada de la verificación de la base de datos (`/api/salud`) | Las verificaciones frecuentes de Render y del monitor no mantienen activo el cómputo de Neon, que tiene un límite mensual de horas | 2026-12-14 |
+| 15 | Límites de solicitudes por IP con contadores en memoria | Mitiga ataques de fuerza bruta sobre el inicio de sesión sin infraestructura adicional; válido mientras la API se ejecute en una sola instancia | 2026-12-20 |
 
 ## 5. Organización del código
 
