@@ -40,6 +40,9 @@ function Dashboard({
   )
 
   const [tareas, setTareas] = useState<Tarea[]>([])
+  const [filtroEstado, setFiltroEstado] = useState<
+  'todas' | 'pendientes' | 'completadas'
+>('todas')
   const [progreso, setProgreso] = useState<Progreso | null>(null)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
@@ -192,6 +195,18 @@ function Dashboard({
     }
   }
 
+  const tareasFiltradas = tareas.filter((tarea) => {
+  if (filtroEstado === 'pendientes') {
+    return !tarea.completada
+  }
+
+  if (filtroEstado === 'completadas') {
+    return tarea.completada
+  }
+
+  return true
+})
+
   if (vistaHorarios) {
   return (
     <Horarios
@@ -318,6 +333,41 @@ function Dashboard({
               </button>
             </div>
 
+      <div className="agenda-controls">
+        <button
+          className={
+            filtroEstado === 'todas' ? '' : 'secondary-button'
+          }
+          aria-pressed={filtroEstado === 'todas'}
+          onClick={() => setFiltroEstado('todas')}
+          disabled={actualizando || mostrarFormulario}
+        >
+          Todas
+        </button>
+
+        <button
+          className={
+            filtroEstado === 'pendientes' ? '' : 'secondary-button'
+          }
+          aria-pressed={filtroEstado === 'pendientes'}
+          onClick={() => setFiltroEstado('pendientes')}
+          disabled={actualizando || mostrarFormulario}
+        >
+          Pendientes
+        </button>
+
+        <button
+          className={
+            filtroEstado === 'completadas' ? '' : 'secondary-button'
+          }
+          aria-pressed={filtroEstado === 'completadas'}
+          onClick={() => setFiltroEstado('completadas')}
+          disabled={actualizando || mostrarFormulario}
+        >
+          Completadas
+        </button>
+      </div>
+
             {mostrarFormulario && (
               <form
                 className="task-form"
@@ -402,11 +452,15 @@ function Dashboard({
               </form>
             )}
 
-            {tareas.length === 0 && !mostrarFormulario && (
-              <p>No hay tareas programadas para esta fecha.</p>
+            {tareasFiltradas.length === 0 && !mostrarFormulario && (
+              <p>
+                {tareas.length === 0
+                  ? 'No hay tareas programadas para esta fecha.'
+                  : 'No hay tareas que coincidan con el filtro seleccionado.'}
+              </p>
             )}
 
-            {tareas.map((tarea) => (
+            {tareasFiltradas.map((tarea) => (
               <article className="task-item" key={tarea.id}>
                 <div>
                   <span>{tarea.hora || 'Sin hora'}</span>
