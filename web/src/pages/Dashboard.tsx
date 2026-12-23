@@ -19,6 +19,8 @@ import type {
 
 import Rutinas from './Rutinas'
 
+import Horarios from './Horarios'
+
 interface DashboardProps {
   token: string
   usuario: Usuario
@@ -46,6 +48,7 @@ function Dashboard({
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState<Tarea | null>(null)
   const [vistaRutinas, setVistaRutinas] = useState(false)
+  const [vistaHorarios, setVistaHorarios] = useState(false)
 
   useEffect(() => {
     let activo = true
@@ -189,6 +192,18 @@ function Dashboard({
     }
   }
 
+  if (vistaHorarios) {
+  return (
+    <Horarios
+      token={token}
+      volver={() => {
+        setVistaHorarios(false)
+        recargarAgenda()
+      }}
+    />
+  )
+}
+
   if (vistaRutinas) {
   return (
     <Rutinas
@@ -214,6 +229,14 @@ function Dashboard({
             onClick={() => setVistaRutinas(true)}
           >
             Mis rutinas
+          </button>
+
+          <button
+            className="secondary-button"
+            disabled={actualizando || mostrarFormulario}
+            onClick={() => setVistaHorarios(true)}
+          >
+            Mis horarios
           </button>
 
           <button
