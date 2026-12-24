@@ -31,3 +31,144 @@ Los archivos estáticos se generan en `dist/`.
 ## Versión publicada
 
 [`https://myroutine-web.onrender.com`](https://myroutine-web.onrender.com)
+
+
+## Funcionalidades del cliente web
+
+| Requisito | Funcionalidad |
+|---|---|
+| RF-01 | Registro de usuarios |
+| RF-02 | Inicio y cierre de sesión |
+| RF-03 | Gestión de tareas y filtros por fecha y estado |
+| RF-04 | Gestión de rutinas y actividades recurrentes |
+| RF-05 | Gestión de bloques de horario semanal |
+| RF-06 | Seguimiento del cumplimiento de tareas |
+| RF-08 | Visualización del progreso diario |
+
+El requisito RF-07, correspondiente a recordatorios locales,
+aplica únicamente a escritorio y móvil.
+
+La gestión de horarios y el filtro por estado se encuentran
+implementados en el Pull Request #15, pendientes de integración
+a main al momento de esta documentación.
+
+## Tecnologías utilizadas
+
+- React: construcción de interfaces mediante componentes.
+- TypeScript: tipado estático del código.
+- Vite: servidor de desarrollo y compilación.
+- CSS: estilos de la interfaz.
+- Fetch API: comunicación con el servidor.
+- JWT: autenticación de solicitudes protegidas.
+- ESLint: análisis estático del código.
+- Render: alojamiento del cliente web.
+
+## Estructura del código fuente
+
+    web/
+    ├── public/
+    ├── src/
+    │   ├── assets/
+    │   ├── pages/
+    │   │   ├── Dashboard.tsx
+    │   │   ├── Rutinas.tsx
+    │   │   └── Horarios.tsx
+    │   ├── services/
+    │   │   └── api.ts
+    │   ├── App.tsx
+    │   ├── App.css
+    │   ├── index.css
+    │   └── main.tsx
+    ├── package.json
+    └── vite.config.ts
+
+Horarios.tsx se incorpora mediante el Pull Request #15.
+
+### Responsabilidades
+
+- App.tsx: registro, autenticación y cierre de sesión.
+- Dashboard.tsx: agenda, tareas y progreso diario.
+- Rutinas.tsx: rutinas y actividades recurrentes.
+- Horarios.tsx: gestión del horario semanal.
+- api.ts: comunicación con los endpoints de la API REST.
+- App.css e index.css: presentación visual de la aplicación.
+
+## Comunicación con el servidor
+
+El cliente web consume la API REST mediante solicitudes HTTP
+y utiliza JSON como formato de intercambio de información.
+
+Las operaciones protegidas incluyen un token JWT en el
+encabezado Authorization.
+
+El cliente no accede directamente a PostgreSQL.
+Todas las operaciones sobre la base de datos se realizan
+a través del backend.
+
+El token se conserva en memoria durante la sesión.
+Al recargar la página es necesario autenticarse nuevamente.
+
+## Configuración para desarrollo
+
+Para utilizar el backend publicado, crear un archivo
+web/.env.local con el siguiente contenido:
+
+    VITE_API_URL=https://myroutine-api.onrender.com/api
+
+Para utilizar el backend local:
+
+    VITE_API_URL=http://localhost:3000/api
+
+Reiniciar Vite después de modificar las variables de entorno.
+
+No incluir contraseñas, secretos JWT ni credenciales de
+base de datos en el cliente web o en el repositorio.
+
+## Validación técnica
+
+Ejecutar desde la carpeta web:
+
+    npm run build
+    npm run lint
+
+El primer comando verifica TypeScript y genera los archivos
+de producción. El segundo ejecuta el análisis de ESLint.
+
+## Pruebas funcionales
+
+| Prueba | Resultado esperado |
+|---|---|
+| Registro | Crear una cuenta válida |
+| Autenticación | Acceder con credenciales correctas |
+| Tareas | Crear, consultar, editar y eliminar |
+| Filtros | Mostrar tareas por fecha y estado |
+| Cumplimiento | Alternar entre pendiente y completada |
+| Rutinas | Gestionar rutinas y actividades recurrentes |
+| Horarios | Crear, consultar, editar y eliminar bloques |
+| Validación | Rechazar horas finales anteriores a la inicial |
+| Progreso | Actualizar totales y porcentaje diario |
+| Persistencia | Recuperar los datos después de iniciar sesión nuevamente |
+| Cierre de sesión | Eliminar la sesión del cliente |
+
+La integración con escritorio y móvil se debe verificar
+utilizando una misma cuenta en las tres plataformas.
+
+## Despliegue
+
+El cliente web utiliza el sitio estático definido en render.yaml.
+
+La compilación y publicación se ejecutan automáticamente
+cuando se integran cambios de web/ en la rama main,
+según la configuración de Render.
+
+Consultar docs/07-despliegue.md para obtener más información.
+
+## Limitaciones
+
+- Se requiere conexión a la API REST.
+- No existe modo de funcionamiento sin conexión.
+- Los recordatorios locales corresponden a escritorio y móvil.
+- No existe integración con calendarios externos.
+- Los bloques de horario deben comenzar y finalizar el mismo día.
+- La primera solicitud a la API puede tardar si el servidor
+  está suspendido por inactividad.
