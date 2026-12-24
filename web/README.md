@@ -48,9 +48,8 @@ Los archivos estáticos se generan en `dist/`.
 El requisito RF-07, correspondiente a recordatorios locales,
 aplica únicamente a escritorio y móvil.
 
-La gestión de horarios y el filtro por estado se encuentran
-implementados en el Pull Request #15, pendientes de integración
-a main al momento de esta documentación.
+La gestión de horarios y el filtro por estado se integraron
+en main mediante el Pull Request #15 el 24 de diciembre de 2026.
 
 ## Tecnologías utilizadas
 
