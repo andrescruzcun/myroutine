@@ -337,3 +337,75 @@ export async function eliminarRutina(
     token, `/rutinas/${id}`, 'DELETE'
   )
 }
+
+export interface DatosBloqueHorario {
+  dia: DiaSemana
+  horaInicio: string
+  horaFin: string
+  actividad: string
+}
+
+export interface BloqueHorario extends DatosBloqueHorario {
+  id: number
+}
+
+export async function obtenerHorarios(
+  token: string
+): Promise<BloqueHorario[]> {
+
+  const respuesta = await fetch(`${API_URL}/horarios`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!respuesta.ok) {
+    throw new Error('No se pudieron consultar los horarios.')
+  }
+
+  return respuesta.json()
+}
+
+export async function guardarBloqueHorario(
+  token: string,
+  id: number | null,
+  datos: DatosBloqueHorario
+): Promise<void> {
+
+  const respuesta = await fetch(
+    id === null
+      ? `${API_URL}/horarios`
+      : `${API_URL}/horarios/${id}`,
+    {
+      method: id === null ? 'POST' : 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(datos),
+    }
+  )
+
+  if (!respuesta.ok) {
+    throw new Error(
+      `No se pudo guardar el horario (${respuesta.status}).`
+    )
+  }
+}
+
+export async function eliminarBloqueHorario(
+  token: string,
+  id: number
+): Promise<void> {
+
+  const respuesta = await fetch(`${API_URL}/horarios/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!respuesta.ok) {
+    throw new Error('No se pudo eliminar el horario.')
+  }
+}
