@@ -17,3 +17,5 @@ Documentación de análisis, diseño, desarrollo y despliegue del sistema.
 
 1. Cada cambio se desarrolla en una rama creada desde `main` (por ejemplo, `docs/requisitos`).
 2. Los cambios se integran a `main` mediante un Pull Request revisado por el equipo.
+
+- [08. Pruebas y validación del cliente web](08-pruebas-web.md)
