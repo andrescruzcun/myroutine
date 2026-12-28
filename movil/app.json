@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "MyRoutine",
+    "slug": "myroutine",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icono.png",
+    "android": {
+      "package": "co.edu.cun.myroutine",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icono-adaptable.png",
+        "backgroundColor": "#4F46E5"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0fc08416-c861-45de-a802-becdd42ae3e2"
+      }
+    },
+    "owner": "ztakathapte"
+  }
+}
