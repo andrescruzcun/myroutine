@@ -1,0 +1,7 @@
+node_modules/
+.expo/
+.env
+*.apk
+android/
+ios/
+expo-env.d.ts
