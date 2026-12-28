@@ -4,9 +4,18 @@
 
 Ejecutadas el 2026-12-27: **7 de 7 aprobadas**. Simulan `fetch`; no contactan la API real ni ejecutan la interfaz. Cubren: encabezado Bearer y consulta de tareas, cambio de estado, `401`, errores de validación, respuesta `204`, fallo de red, fechas y validaciones.
 
-## Manuales en dispositivo (pendientes)
+## Verificaciones realizadas en el equipo de desarrollo (2026-12-27)
 
-Aún no se han ejecutado. Registrar resultado y captura de pantalla de cada una.
+| Verificación | Resultado |
+|---|---|
+| `npm run tipos` | Sin errores |
+| `npm test` | 7 de 7 aprobadas |
+| Ejecución en celular con Expo Go | La aplicación funcionó |
+| Compilación del APK con EAS Build | Finalizada correctamente |
+
+## Manuales por caso (por registrar)
+
+Registrar resultado y captura de pantalla de cada una, preferiblemente sobre el APK.
 
 | # | Prueba | Resultado esperado | Resultado | Evidencia |
 |---|---|---|---|---|

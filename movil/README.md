@@ -10,16 +10,14 @@ Funciones: registro, inicio y cierre de sesión, panel con progreso diario, tare
 - Cuenta gratuita en [expo.dev](https://expo.dev) para generar el APK
 - Teléfono Android o emulador
 
-## Instalación (la primera vez)
+## Instalación
 
 ```bash
 cd movil
-npm run preparar
+npm install
 npm run tipos
 npm test
 ```
-
-`preparar` instala Expo y agrega las librerías restantes en las versiones compatibles con el SDK. Modifica `package.json` y crea `package-lock.json`: **confirmar ambos en Git**, porque EAS Build los necesita.
 
 ## Ejecución
 
@@ -44,13 +42,14 @@ El APK usa la URL definida en `eas.json` (HTTPS).
 
 ## Generación del APK
 
-Desde `movil/`, después de `npm run preparar`:
+Desde `movil/`, después de `npm install`:
 
 ```bash
 npx eas-cli@latest login
-npx eas-cli@latest init      # una sola vez: vincula el proyecto y agrega su ID a app.json
 npm run apk
 ```
+
+El proyecto ya está vinculado a EAS en `app.json` (cuenta `ztakathapte`). Para compilar desde otra cuenta, quitar `owner` y `extra.eas` y ejecutar `npx eas-cli@latest init`.
 
 Al terminar, EAS muestra un enlace para descargar el APK. Renombrarlo a `MyRoutine.apk` y publicarlo en Releases.
 
@@ -58,3 +57,4 @@ Al terminar, EAS muestra un enlace para descargar el APK. Renombrarlo a `MyRouti
 
 - [Arquitectura del cliente móvil](docs/arquitectura.md)
 - [Pruebas](docs/pruebas.md)
+- [Informe de desarrollo](docs/informe.md)
