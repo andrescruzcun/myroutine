@@ -18,6 +18,12 @@
       "expo-secure-store",
       "expo-notifications",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0fc08416-c861-45de-a802-becdd42ae3e2"
+      }
+    },
+    "owner": "ztakathapte"
   }
 }
