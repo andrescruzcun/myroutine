@@ -50,6 +50,8 @@ El instalador `MyRoutine-Setup.exe` se genera en `release/` con electron-builder
 
 Con la sesión iniciada, la aplicación consulta las tareas cada 30 segundos y envía una notificación 15 minutos antes de cada tarea pendiente con hora. Al cerrar la ventana la aplicación queda en la bandeja del sistema; para terminarla se usa **Salir** en el icono.
 
+Si la sesión vence, la aplicación vuelve al inicio de sesión. Cuando esto ocurre durante la revisión de recordatorios, incluso con la ventana cerrada, también envía una notificación para que el usuario ingrese de nuevo.
+
 ## Pruebas
 
 `npm test` ejecuta 8 pruebas automatizadas sobre la selección de recordatorios y el ciclo de la sesión.

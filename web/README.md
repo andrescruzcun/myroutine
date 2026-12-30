@@ -105,6 +105,9 @@ a través del backend.
 El token se conserva en memoria durante la sesión.
 Al recargar la página es necesario autenticarse nuevamente.
 
+Si la API responde 401 a una petición autenticada, el token se elimina
+y se muestra el inicio de sesión con el aviso de sesión vencida.
+
 ## Configuración para desarrollo
 
 Para utilizar el backend publicado, crear un archivo
@@ -147,8 +150,9 @@ de producción. El segundo ejecuta el análisis de ESLint.
 | Persistencia | Recuperar los datos después de iniciar sesión nuevamente |
 | Cierre de sesión | Eliminar la sesión del cliente |
 
-La integración con escritorio y móvil se debe verificar
-utilizando una misma cuenta en las tres plataformas.
+La integración con escritorio y móvil se verificó con una misma
+cuenta en las tres plataformas (ver
+[docs/08-pruebas-web.md](../docs/08-pruebas-web.md), sección 6).
 
 ## Despliegue
 
@@ -164,8 +168,6 @@ Consultar docs/07-despliegue.md para obtener más información.
 
 - Se requiere conexión a la API REST.
 - No existe modo de funcionamiento sin conexión.
-- Si el token expira durante el uso, se muestra un mensaje de error
-  y es necesario cerrar la sesión e iniciarla de nuevo.
 - Los recordatorios locales corresponden a escritorio y móvil.
 - No existe integración con calendarios externos.
 - Los bloques de horario deben comenzar y finalizar el mismo día.

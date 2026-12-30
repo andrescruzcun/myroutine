@@ -55,7 +55,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 **Flujos alternos**
 - 2a. Credenciales incorrectas: el sistema muestra un mensaje de error y vuelve al paso 1.
 - 4a. Cierre de sesión: el usuario selecciona "Cerrar sesión"; el cliente elimina el token almacenado y muestra la pantalla de inicio de sesión.
-- 4b. Token expirado: la API responde 401. El cliente móvil elimina el token y solicita iniciar sesión de nuevo; los clientes web y de escritorio muestran un mensaje de error y el usuario cierra la sesión para volver a ingresar.
+- 4b. Token expirado: la API responde 401. El cliente elimina el token, informa que la sesión venció y muestra la pantalla de inicio de sesión.
 
 ### CU-03 · Crear tarea
 

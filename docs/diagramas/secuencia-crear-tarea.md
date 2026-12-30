@@ -20,7 +20,7 @@ sequenceDiagram
 
     alt Token inválido o ausente
         A-->>C: 401 { error }
-        C-->>U: Móvil: solicita iniciar sesión<br/>Web y escritorio: muestra el error
+        C-->>U: Solicita iniciar sesión
     else Token válido
         A->>V: req.usuarioId
         V->>V: Valida título, fecha, hora y prioridad
