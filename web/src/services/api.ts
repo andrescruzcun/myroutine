@@ -1,6 +1,35 @@
 const API_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
+let notificarSesionVencida: (token: string) => void = () => {}
+
+export function alVencerSesion(manejador: (token: string) => void) {
+  notificarSesionVencida = manejador
+}
+
+/** Petición autenticada. Un 401 indica que el token venció o dejó de ser válido. */
+async function solicitarConSesion(
+  token: string,
+  url: string,
+  opciones: RequestInit = {}
+): Promise<Response> {
+
+  const respuesta = await fetch(url, {
+    ...opciones,
+    headers: {
+      ...opciones.headers,
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (respuesta.status === 401) {
+    notificarSesionVencida(token)
+    throw new Error('Tu sesión venció. Inicia sesión nuevamente.')
+  }
+
+  return respuesta
+}
+
 export async function iniciarSesion(
   correo: string,
   contrasena: string
@@ -38,11 +67,7 @@ export async function obtenerPerfil(
   token: string
 ): Promise<Usuario> {
 
-  const respuesta = await fetch(`${API_URL}/usuarios/me`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const respuesta = await solicitarConSesion(token, `${API_URL}/usuarios/me`)
 
   if (!respuesta.ok) {
     throw new Error('No se pudo consultar el perfil.')
@@ -73,13 +98,9 @@ export async function obtenerTareas(
   fecha: string
 ): Promise<Tarea[]> {
 
-  const respuesta = await fetch(
-    `${API_URL}/tareas?fecha=${fecha}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
+  const respuesta = await solicitarConSesion(
+    token,
+    `${API_URL}/tareas?fecha=${fecha}`
   )
 
   if (!respuesta.ok) {
@@ -94,13 +115,9 @@ export async function obtenerProgreso(
   fecha: string
 ): Promise<Progreso> {
 
-  const respuesta = await fetch(
-    `${API_URL}/tareas/progreso?fecha=${fecha}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
+  const respuesta = await solicitarConSesion(
+    token,
+    `${API_URL}/tareas/progreso?fecha=${fecha}`
   )
 
   if (!respuesta.ok) {
@@ -117,10 +134,9 @@ export async function cambiarEstadoTarea(
   fecha: string
 ): Promise<Tarea> {
 
-  const respuesta = await fetch(`${API_URL}/tareas/${id}/estado`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}/tareas/${id}/estado`, {
     method: 'PATCH',
     headers: {
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -182,10 +198,9 @@ export async function crearTarea(
   datos: DatosTarea
 ): Promise<Tarea> {
 
-  const respuesta = await fetch(`${API_URL}/tareas`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}/tareas`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(datos),
@@ -204,10 +219,9 @@ export async function editarTarea(
   datos: Partial<DatosTarea>
 ): Promise<Tarea> {
 
-  const respuesta = await fetch(`${API_URL}/tareas/${id}`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}/tareas/${id}`, {
     method: 'PUT',
     headers: {
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(datos),
@@ -225,11 +239,8 @@ export async function eliminarTarea(
   id: number
 ): Promise<void> {
 
-  const respuesta = await fetch(`${API_URL}/tareas/${id}`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}/tareas/${id}`, {
     method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
   })
 
   if (!respuesta.ok) {
@@ -271,10 +282,9 @@ async function solicitudRutina(
   datos?: DatosRutina | DatosActividad
 ): Promise<Response> {
 
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}${ruta}`, {
     method: metodo,
     headers: {
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: datos ? JSON.stringify(datos) : undefined,
@@ -353,11 +363,7 @@ export async function obtenerHorarios(
   token: string
 ): Promise<BloqueHorario[]> {
 
-  const respuesta = await fetch(`${API_URL}/horarios`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const respuesta = await solicitarConSesion(token, `${API_URL}/horarios`)
 
   if (!respuesta.ok) {
     throw new Error('No se pudieron consultar los horarios.')
@@ -372,14 +378,14 @@ export async function guardarBloqueHorario(
   datos: DatosBloqueHorario
 ): Promise<void> {
 
-  const respuesta = await fetch(
+  const respuesta = await solicitarConSesion(
+    token,
     id === null
       ? `${API_URL}/horarios`
       : `${API_URL}/horarios/${id}`,
     {
       method: id === null ? 'POST' : 'PUT',
       headers: {
-        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(datos),
@@ -398,11 +404,8 @@ export async function eliminarBloqueHorario(
   id: number
 ): Promise<void> {
 
-  const respuesta = await fetch(`${API_URL}/horarios/${id}`, {
+  const respuesta = await solicitarConSesion(token, `${API_URL}/horarios/${id}`, {
     method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
   })
 
   if (!respuesta.ok) {

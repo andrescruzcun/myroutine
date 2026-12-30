@@ -37,6 +37,22 @@ function crearVentana() {
   })
 }
 
+/** Vuelve al inicio de sesión, también si la ventana está cerrada, e informa que no habrá más recordatorios. */
+function sesionVencida(token: string) {
+  if (sesion.token !== token) return
+  sesion.cerrar()
+  avisadas.clear()
+  // La interfaz guarda el token en memoria: al recargarla muestra el formulario de acceso
+  ventana?.webContents.reload()
+  const aviso = new Notification({
+    title: 'MyRoutine',
+    body: 'Tu sesión venció. Inicia sesión para seguir recibiendo recordatorios.',
+    icon: icono,
+  })
+  aviso.on('click', mostrar)
+  aviso.show()
+}
+
 async function revisarRecordatorios(apiUrl: string) {
   const actual = sesion.token
   if (!actual) return
@@ -48,6 +64,7 @@ async function revisarRecordatorios(apiUrl: string) {
       const r = await fetch(`${apiUrl}/tareas?fecha=${fecha}`, {
         headers: { Authorization: `Bearer ${actual}` },
       })
+      if (r.status === 401) return sesionVencida(actual)
       if (!r.ok) return
       const tareas = (await r.json()) as Tarea[]
       // La sesión pudo cerrarse mientras llegaba la respuesta
