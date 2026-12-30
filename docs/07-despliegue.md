@@ -9,8 +9,8 @@ Despliegue público de la API, de la base de datos y del cliente web, de modo qu
 | API REST (Node.js) | [Render](https://render.com) — Web Service | Free | Ejecuta el backend y expone `https://<servicio>.onrender.com/api` |
 | Base de datos | [Neon](https://neon.com) — PostgreSQL serverless | Free | Almacena los datos de todos los usuarios |
 | Cliente web | Render — Static Site | Free | Publica la compilación de React en `https://<sitio>.onrender.com` |
-| Cliente de escritorio | GitHub Releases | — | Distribuye `MyRoutine-Setup.exe` |
-| Cliente móvil | GitHub Releases | — | Distribuye `MyRoutine.apk` |
+| Cliente de escritorio | GitHub Releases | — | Distribuye `MyRoutine-Setup.exe`, compilado por GitHub Actions |
+| Cliente móvil | GitHub Releases | — | Distribuye `MyRoutine.apk`, compilado con EAS Build |
 
 El diagrama de [despliegue](diagramas/despliegue.md) representa esta topología. La comunicación entre clientes y API usa HTTPS, requisito de Android para conexiones de red en aplicaciones publicadas.
 
@@ -89,7 +89,7 @@ El nombre del subdominio puede variar si `myroutine-api` ya está en uso; la URL
 | `DATABASE_URL` | Cadena de conexión de Neon (secreta) |
 | `JWT_SECRET` | Generada por Render (secreta) |
 | `JWT_EXPIRES_IN` | `7d` |
-| `CORS_ORIGIN` | `*` mientras se desarrollan los clientes; al publicar el cliente web puede restringirse a su dominio. Las aplicaciones de escritorio y móvil no dependen de CORS. |
+| `CORS_ORIGIN` | `*`: el cliente web y el de escritorio realizan las peticiones desde un navegador (Chromium, en el caso de Electron) y dependen de CORS; el origen del cliente de escritorio no es un dominio web. El cliente móvil no depende de CORS. |
 | `TRUST_PROXY` | `true`: la API está detrás del proxy de Render y obtiene la IP del cliente de `X-Forwarded-For`, necesaria para los límites de solicitudes por IP |
 | `ZONA_HORARIA` | `America/Bogota` |
 
@@ -118,22 +118,28 @@ El mismo archivo [`render.yaml`](../render.yaml) declara un segundo servicio, de
 
 A diferencia del Web Service, el sitio estático no se suspende por inactividad ni consume las 750 horas de instancia del plan gratuito. La primera petición a la API sí puede tardar si esta estaba suspendida.
 
-Los navegadores aplican la política de mismo origen: el dominio del sitio difiere del de la API, por lo que esta debe autorizarlo mediante CORS. Con `CORS_ORIGIN=*` la autorización es inmediata; para restringirla, se asigna a `CORS_ORIGIN` la URL del sitio (varias URL se separan con comas, por ejemplo `https://myroutine-web.onrender.com,http://localhost:5173`).
+Los navegadores aplican la política de mismo origen: el dominio del sitio difiere del de la API, por lo que esta debe autorizarlo mediante CORS. Con `CORS_ORIGIN=*` la autorización es inmediata. La variable admite también una lista de URL separadas por comas, pero restringirla al dominio del sitio bloquearía al cliente de escritorio, cuya interfaz se carga desde archivos locales (ver sección 8).
 
 ## 6. Conexión de los clientes
 
-Cada cliente define la URL base de la API en un único lugar de configuración, para alternar entre el entorno local y producción sin modificar código.
+Cada cliente define la URL base de la API en una variable de entorno, para alternar entre el entorno local y producción sin modificar código.
 
 | Cliente | Configuración | Valor en producción |
 |---|---|---|
 | Web (Vite + React) | `VITE_API_URL` en `web/.env` (local) o en el sitio estático de Render (producción) | `https://myroutine-api.onrender.com/api` |
-| Escritorio (Electron) | Constante o archivo de configuración del servicio de API | `https://myroutine-api.onrender.com/api` |
-| Móvil (Expo) | `EXPO_PUBLIC_API_URL` en `movil/.env` | `https://myroutine-api.onrender.com/api` |
+| Escritorio (Electron) | `MYROUTINE_API_URL` al compilar; si no se define, usa producción | `https://myroutine-api.onrender.com/api` |
+| Móvil (Expo) | `EXPO_PUBLIC_API_URL` en `movil/.env` (local) o en `movil/eas.json` (APK) | `https://myroutine-api.onrender.com/api` |
 
-Recomendaciones para los clientes:
+La primera petición puede tardar hasta un minuto si el servicio estaba suspendido; el cliente móvil espera hasta 75 segundos antes de informar un error.
 
-- Mostrar un indicador de carga en la primera petición, que puede tardar hasta un minuto si el servicio estaba suspendido.
-- Ante una respuesta `401`, eliminar el token y volver a la pantalla de inicio de sesión.
+### 6.1 Publicación de los ejecutables
+
+| Ejecutable | Compilación | Publicación en Releases |
+|---|---|---|
+| `MyRoutine-Setup.exe` | GitHub Actions ([`escritorio.yml`](../.github/workflows/escritorio.yml)) en Windows, con cada cambio en `escritorio/`: ejecuta las pruebas y genera el instalador con electron-builder | Automática al integrar en `main` |
+| `MyRoutine.apk` | EAS Build, perfil `preview` de [`eas.json`](../movil/eas.json), con `npm run apk` desde `movil/` | Manual |
+
+El instalador de Windows incluye la interfaz de `web/` del momento de la compilación: un cambio que solo afecte a `web/` se publica en el sitio, pero requiere compilar de nuevo el instalador para llegar al escritorio.
 
 ## 7. Operación
 

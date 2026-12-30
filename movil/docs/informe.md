@@ -60,9 +60,8 @@ La revisión de tipos terminó sin errores, las 7 pruebas automatizadas se aprob
 
 ## 8. Limitaciones y pendientes
 
-- Registrar las pruebas manuales por caso, con capturas.
 - Las pruebas automatizadas simulan la API y no cubren las pantallas.
 - Se requiere conexión; no hay modo sin conexión.
 - La primera petición puede tardar cerca de un minuto si el servidor gratuito está suspendido.
 - `npm install` reporta 3 vulnerabilidades moderadas en dependencias; no se aplicó `npm audit fix --force` para no romper la compatibilidad con el SDK.
-- El Pull Request debe ser revisado antes de integrarse en `main`.
+- El Pull Request #18 se integró en `main` el 28 de diciembre de 2026.

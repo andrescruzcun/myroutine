@@ -52,7 +52,7 @@ Contrato entre el backend y los clientes web, de escritorio y móvil.
 { "id": 1, "nombre": "Usuario Demo", "correo": "demo@myroutine.com", "creadoEn": "2026-12-14T16:00:00.000Z" }
 ```
 
-La contraseña nunca se incluye en las respuestas.
+La contraseña nunca se incluye en las respuestas. En `POST /auth/login`, `usuario` contiene solo `id`, `nombre` y `correo`.
 
 ### Tarea
 
@@ -114,7 +114,7 @@ Si la base de datos no responde, el estado es `degradado` y el código HTTP es `
 { "estado": "ok", "servicio": "myroutine-api", "fecha": "2026-12-14T16:00:00.000Z" }
 ```
 
-`/salud/vivo` no consulta la base de datos. Lo utilizan el health check de Render y el monitor externo, de modo que las verificaciones frecuentes no mantienen activo el cómputo de Neon (ver [07-despliegue.md](07-despliegue.md), sección 6.1).
+`/salud/vivo` no consulta la base de datos. Lo utilizan el health check de Render y el monitor externo, de modo que las verificaciones frecuentes no mantienen activo el cómputo de Neon (ver [07-despliegue.md](07-despliegue.md), sección 7.1).
 
 ## 4. Reglas de negocio
 
@@ -143,7 +143,7 @@ La hora de fin debe ser posterior a la hora de inicio dentro del mismo día, tan
 
 ### Recordatorios
 
-La API no expone endpoints de recordatorios. Los clientes de escritorio y móvil programan notificaciones locales 15 minutos antes de la hora de cada tarea pendiente obtenida con `GET /tareas?fecha=`. Las tareas sin hora no generan recordatorio.
+La API no expone endpoints de recordatorios. Los clientes de escritorio y móvil emiten notificaciones locales 15 minutos antes de la hora de cada tarea pendiente obtenida con `GET /tareas?fecha=`. Las tareas sin hora no generan recordatorio.
 
 ### Cierre de sesión
 

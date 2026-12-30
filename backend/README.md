@@ -13,7 +13,7 @@ API REST de MyRoutine construida con Node.js, Express 5, TypeScript y Prisma 7 s
 | Base de datos | PostgreSQL 15 o superior |
 | Validación | Zod |
 | Autenticación | JSON Web Tokens (`jsonwebtoken`) y contraseñas con bcrypt (`bcryptjs`) |
-| Seguridad HTTP | Helmet y CORS |
+| Seguridad HTTP | Helmet, CORS y límites de solicitudes (`express-rate-limit`) |
 | Pruebas | Vitest y Supertest |
 
 ## Estructura
@@ -30,7 +30,7 @@ backend/
 │   ├── controllers/       Traducción HTTP ↔ servicio      ┘ Presentación
 │   ├── services/          Reglas de negocio                  Negocio
 │   ├── repositories/      Consultas a la base de datos       Acceso a datos
-│   ├── middlewares/       Autenticación, validación y errores
+│   ├── middlewares/       Autenticación, validación, límites y errores
 │   ├── schemas/           Esquemas de validación (Zod)
 │   ├── utils/             Utilidades (fechas, errores HTTP)
 │   ├── app.ts             Configuración de Express

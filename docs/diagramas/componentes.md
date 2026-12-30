@@ -1,14 +1,14 @@
 # Diagrama de componentes
 
-Vista de desarrollo del modelo 4+1. Muestra los tres clientes, la API REST organizada en capas y módulos, y la base de datos.
+Vista de desarrollo del modelo 4+1. Muestra los tres clientes, la API REST organizada en capas y módulos, y la base de datos. El cliente de escritorio incorpora la interfaz compilada del cliente web. `saludService` no usa un repositorio: comprueba la conexión directamente con el cliente de Prisma.
 
 ```mermaid
 flowchart TB
     subgraph Clientes
         direction LR
         WEB["Cliente web<br/>React"]
-        ESC["Cliente de escritorio<br/>Electron"]
-        MOV["Cliente móvil<br/>React Native"]
+        ESC["Cliente de escritorio<br/>Electron + interfaz web"]
+        MOV["Cliente móvil<br/>React Native + Expo"]
         NOT["Notificaciones locales<br/>recordatorios 15 min antes"]
         ESC --- NOT
         MOV --- NOT
@@ -16,7 +16,7 @@ flowchart TB
 
     subgraph API["API REST · Node.js + Express"]
         direction TB
-        MW["Middlewares<br/>Helmet · CORS · autenticación JWT · validación Zod · manejo de errores"]
+        MW["Middlewares<br/>Helmet · CORS · límite de solicitudes · autenticación JWT · validación Zod · manejo de errores"]
 
         subgraph PRES["Capa de presentación · routes + controllers"]
             direction LR
@@ -58,5 +58,6 @@ flowchart TB
     PRES --> NEG
     NEG --> DAT
     DAT --> ORM
+    S0 -- "SELECT 1" --> ORM
     ORM -- "SQL" --> DB
 ```

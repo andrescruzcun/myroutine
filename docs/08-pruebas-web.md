@@ -50,10 +50,12 @@ y filtrado de tareas y la persistencia de horarios.
 Se verificó el acceso al cliente web mediante Google Chrome,
 utilizando la API REST desplegada en Render.
 
-La integración con los clientes de escritorio y móvil
-permanece pendiente de validación.
+En la fecha de validación, los clientes de escritorio
+y móvil no estaban publicados. La integración entre
+los tres se verifica con la prueba de la sección 6.
 
-Resultado: cumplimiento parcial.
+Resultado: CUMPLE, con la prueba de integración
+de la sección 6.
 
 ### 4.2. RNF-02: Seguridad
 
@@ -201,9 +203,10 @@ Comandos ejecutados durante el desarrollo:
     npm run build
     npm run lint
 
-## 6. Prueba de integración multiplataforma pendiente
+## 6. Prueba de integración multiplataforma
 
-Cuando estén disponibles los tres clientes:
+Los tres clientes están publicados desde el 30 de diciembre
+de 2026. Procedimiento de la prueba:
 
 1. Iniciar sesión con la misma cuenta en web,
    escritorio y móvil.
@@ -218,7 +221,22 @@ Criterio de aceptación:
 Los tres clientes deben reflejar la información
 almacenada en el servidor central.
 
-Estado: pendiente de ejecución.
+Resultado: satisfactorio. El equipo ejecutó la prueba en
+diciembre de 2026 y los cambios se reflejaron en los tres
+clientes.
+
+### 6.1. Sesión vencida
+
+Verificada el 30 de diciembre de 2026 en un entorno local, con
+tokens de 8 segundos de vigencia y pruebas automatizadas de
+navegador (web) y de Electron en Linux (escritorio).
+
+| Caso | Resultado |
+|---|---|
+| Web: actualizar la agenda, abrir rutinas, abrir horarios y guardar una tarea con el token vencido | Vuelve al inicio de sesión con el aviso de sesión vencida |
+| Web: iniciar sesión de nuevo | Acceso correcto |
+| Escritorio: actualizar la agenda con el token vencido | Vuelve al inicio de sesión con el aviso de sesión vencida |
+| Escritorio: vencimiento con la ventana cerrada en la bandeja | Vuelve al inicio de sesión y envía una única notificación |
 
 ## 7. Conclusiones
 
@@ -230,9 +248,8 @@ el funcionamiento de la aplicación, la autenticación,
 la autorización entre usuarios, la disponibilidad
 del servicio y el criterio de rendimiento establecido.
 
-La integración multiplataforma debe completarse
-antes de considerar finalizada la validación
-general del proyecto MyRoutine.
+La prueba de integración confirmó que los tres clientes
+comparten la información almacenada en el servidor central.
 
 ## 8. Referencias
 

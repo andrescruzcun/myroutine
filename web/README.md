@@ -48,8 +48,8 @@ Los archivos estáticos se generan en `dist/`.
 El requisito RF-07, correspondiente a recordatorios locales,
 aplica únicamente a escritorio y móvil.
 
-La gestión de horarios y el filtro por estado se integraron
-en main mediante el Pull Request #15 el 24 de diciembre de 2026.
+El cliente de escritorio reutiliza esta misma interfaz
+(ver [escritorio/README.md](../escritorio/README.md)).
 
 ## Tecnologías utilizadas
 
@@ -81,8 +81,6 @@ en main mediante el Pull Request #15 el 24 de diciembre de 2026.
     ├── package.json
     └── vite.config.ts
 
-Horarios.tsx se incorpora mediante el Pull Request #15.
-
 ### Responsabilidades
 
 - App.tsx: registro, autenticación y cierre de sesión.
@@ -106,6 +104,9 @@ a través del backend.
 
 El token se conserva en memoria durante la sesión.
 Al recargar la página es necesario autenticarse nuevamente.
+
+Si la API responde 401 a una petición autenticada, el token se elimina
+y se muestra el inicio de sesión con el aviso de sesión vencida.
 
 ## Configuración para desarrollo
 
@@ -149,8 +150,9 @@ de producción. El segundo ejecuta el análisis de ESLint.
 | Persistencia | Recuperar los datos después de iniciar sesión nuevamente |
 | Cierre de sesión | Eliminar la sesión del cliente |
 
-La integración con escritorio y móvil se debe verificar
-utilizando una misma cuenta en las tres plataformas.
+La integración con escritorio y móvil se verificó con una misma
+cuenta en las tres plataformas (ver
+[docs/08-pruebas-web.md](../docs/08-pruebas-web.md), sección 6).
 
 ## Despliegue
 

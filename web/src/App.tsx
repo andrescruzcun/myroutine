@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  alVencerSesion,
   iniciarSesion,
   obtenerPerfil,
   registrarUsuario,
@@ -22,6 +23,19 @@ function App() {
     token: string
     usuario: Usuario
   } | null>(null)
+
+  // Una sesión vencida vuelve al inicio de sesión; se ignoran respuestas tardías de una sesión anterior
+  useEffect(() => {
+    alVencerSesion((tokenVencido) => {
+      if (sesion?.token !== tokenVencido) return
+
+      setSesion(null)
+      setContrasena('')
+      setMensaje('')
+      setModoRegistro(false)
+      setError('Tu sesión venció. Inicia sesión nuevamente.')
+    })
+  }, [sesion])
 
   async function manejarFormulario(
     evento: FormEvent<HTMLFormElement>
