@@ -1,0 +1,39 @@
+{
+  "name": "myroutine-escritorio",
+  "productName": "MyRoutine",
+  "version": "1.0.0",
+  "description": "Cliente de escritorio de MyRoutine",
+  "author": "Equipo MyRoutine",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node scripts/compilar-web.mjs && tsc",
+    "start": "npm run build && electron .",
+    "test": "tsc && node --test \"tests/*.test.cjs\"",
+    "dist": "npm run build && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.0"
+  },
+  "build": {
+    "appId": "com.myroutine.escritorio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "renderer/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icono.png"
+    },
+    "nsis": {
+      "artifactName": "MyRoutine-Setup.${ext}"
+    }
+  }
+}

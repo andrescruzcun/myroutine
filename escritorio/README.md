@@ -24,3 +24,9 @@ npm run dist
 ```
 
 El instalador `MyRoutine-Setup.exe` se genera en `release/` con electron-builder y se publica en la sección Releases del repositorio.
+
+## Recordatorios (RF-07)
+
+Con la sesión iniciada, se envía una notificación 15 minutos antes de cada tarea pendiente con hora. Al cerrar la ventana la aplicación queda en la bandeja del sistema; para terminarla se usa **Salir** en el icono.
+
+Para usar la API local: definir `MYROUTINE_API_URL=http://localhost:3000/api` antes de `npm start`. Pruebas: `npm test`.
