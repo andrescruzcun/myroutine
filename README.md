@@ -17,10 +17,11 @@ El sistema sigue una arquitectura **cliente-servidor por capas**: un único back
 myroutine/
 ├── backend/      API REST (Node.js + Express + TypeScript + Prisma)
 ├── web/          Cliente web (React)
-├── escritorio/   Cliente de escritorio (Electron, genera .exe)
-├── movil/        Cliente móvil (React Native, genera .apk)
+├── escritorio/   Cliente de escritorio (Electron, reutiliza la interfaz de web/, genera .exe)
+├── movil/        Cliente móvil (React Native + Expo, genera .apk)
 ├── database/     Scripts SQL de la base de datos (PostgreSQL)
 ├── docs/         Análisis, diseño, diagramas, guía de desarrollo y despliegue
+├── .github/      Compilación y publicación automática del instalador de Windows
 ├── docker-compose.yml   PostgreSQL para desarrollo local
 └── render.yaml          Configuración del despliegue de la API y del cliente web en Render
 ```
@@ -32,18 +33,18 @@ myroutine/
 | Base de datos | PostgreSQL 16 |
 | Acceso a datos | Prisma ORM 7 |
 | Backend / API | Node.js 22, Express 5, TypeScript, Zod, JWT |
-| Pruebas | Vitest, Supertest |
-| Despliegue | Render (API y cliente web), Neon (PostgreSQL) |
-| Web | React |
-| Escritorio | Electron |
-| Móvil | React Native |
+| Web | React 19, Vite, TypeScript |
+| Escritorio | Electron, TypeScript, electron-builder |
+| Móvil | React Native, Expo SDK 58, TypeScript |
+| Pruebas | Vitest y Supertest (API), ejecutor de pruebas de Node.js (escritorio y móvil) |
+| Despliegue | Render (API y cliente web), Neon (PostgreSQL), GitHub Releases (ejecutables) |
 
 ## Requisitos previos
 
-- Node.js 20 o superior y npm
+- Node.js 22.13 o superior y npm (la API también admite Node.js 20)
 - PostgreSQL 15 o superior, o Docker
 - Git
-- Para móvil: Android Studio (SDK de Android) o un dispositivo Android
+- Para móvil: un teléfono Android con Expo Go o un emulador de Android
 
 ## Instalación
 
@@ -95,6 +96,11 @@ Los instaladores se publican en la sección [Releases](https://github.com/andres
 | Escritorio (Windows) | `MyRoutine-Setup.exe` |
 | Móvil (Android) | `MyRoutine.apk` |
 
+- **Windows:** descargar y ejecutar `MyRoutine-Setup.exe`. El instalador no tiene firma digital, por lo que Windows puede mostrar una advertencia de SmartScreen; se continúa con **Más información → Ejecutar de todas formas**.
+- **Android:** descargar `MyRoutine.apk` en el teléfono, abrirlo y autorizar la instalación de aplicaciones de orígenes desconocidos cuando el sistema lo solicite.
+
+Ambos ejecutables usan la API publicada, por lo que no requieren configuración adicional.
+
 ## Documentación
 
 - [Requisitos](docs/01-requisitos.md)
@@ -104,4 +110,6 @@ Los instaladores se publican en la sección [Releases](https://github.com/andres
 - [API](docs/05-api.md)
 - [Guía de desarrollo local](docs/06-guia-desarrollo.md)
 - [Despliegue](docs/07-despliegue.md)
+- [Pruebas del cliente web](docs/08-pruebas-web.md)
 - [Diagramas](docs/diagramas/)
+- Cliente móvil: [arquitectura](movil/docs/arquitectura.md), [pruebas](movil/docs/pruebas.md) e [informe de desarrollo](movil/docs/informe.md)

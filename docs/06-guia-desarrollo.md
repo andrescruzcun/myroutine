@@ -1,12 +1,12 @@
 # 06 · Guía de desarrollo local
 
-Procedimiento para ejecutar y probar la API de MyRoutine en un equipo de desarrollo.
+Procedimiento para ejecutar y probar la API de MyRoutine en un equipo de desarrollo. La instalación de cada cliente se describe en el README de su carpeta: [web](../web/README.md), [escritorio](../escritorio/README.md) y [móvil](../movil/README.md).
 
 ## 1. Requisitos
 
 | Herramienta | Versión | Verificación |
 |---|---|---|
-| Node.js | 20 o superior (recomendado 22 LTS) | `node -v` |
+| Node.js | 20 o superior para la API; 22.13 o superior para el cliente móvil (recomendado 22 LTS) | `node -v` |
 | npm | Incluido con Node.js | `npm -v` |
 | Git | Cualquier versión reciente | `git --version` |
 | PostgreSQL | 15 o superior, **o** Docker Desktop | `psql --version` / `docker --version` |
@@ -105,15 +105,23 @@ cp .env .env.test
 npm test
 ```
 
-Resultado esperado: `Tests 18 passed (18)`.
+Resultado esperado: `Tests 24 passed (24)`.
 
 | Grupo | Casos verificados |
 |---|---|
-| Salud y autenticación | Estado del servicio y de la base de datos, correo duplicado (409), credenciales incorrectas (401), rutas protegidas sin token (401), perfil sin contraseña |
+| Salud y autenticación | Estado del servicio y de la base de datos, verificación de actividad, correo duplicado (409), credenciales incorrectas (401), rutas protegidas sin token (401), perfil sin contraseña |
 | Tareas puntuales | Validación de datos (400), prioridad por defecto, completar y devolver a pendiente, edición |
 | Rutinas | Tareas de rutina en los días configurados, cumplimiento independiente por fecha, rechazo de fechas fuera de la rutina, progreso diario, eliminación en cascada |
 | Horarios | Validación del rango de horas al crear y al editar, CRUD completo |
 | Aislamiento | Un usuario no puede consultar ni eliminar recursos de otro (404) |
+| Medidas de seguridad | Rechazo de tokens con algoritmo distinto de HS256, respuestas sin caché, cuerpo mayor de 100 KB (413), bloqueo tras intentos fallidos de inicio de sesión (429) |
+
+Los clientes de escritorio y móvil tienen sus propias pruebas, que no requieren la API ni la base de datos:
+
+| Carpeta | Comando | Resultado esperado |
+|---|---|---|
+| `escritorio/` | `npm install` y `npm test` | 8 pruebas aprobadas |
+| `movil/` | `npm install` y `npm test` | 7 pruebas aprobadas |
 
 ## 8. Problemas frecuentes
 
@@ -131,11 +139,11 @@ Resultado esperado: `Tests 18 passed (18)`.
 
 ## 9. Conexión de los clientes en desarrollo
 
-| Cliente | URL de la API en local |
-|---|---|
-| Web (navegador del mismo equipo) | `http://localhost:3000/api` |
-| Escritorio (Electron) | `http://localhost:3000/api` |
-| Móvil en emulador de Android | `http://10.0.2.2:3000/api` |
-| Móvil en teléfono físico | `http://IP_DEL_EQUIPO:3000/api` (misma red Wi-Fi) |
+| Cliente | Variable | URL de la API en local |
+|---|---|---|
+| Web (navegador del mismo equipo) | `VITE_API_URL` | `http://localhost:3000/api` (predeterminada) |
+| Escritorio (Electron) | `MYROUTINE_API_URL` | `http://localhost:3000/api` |
+| Móvil en emulador de Android | `EXPO_PUBLIC_API_URL` | `http://10.0.2.2:3000/api` |
+| Móvil en teléfono físico | `EXPO_PUBLIC_API_URL` | `http://IP_DEL_EQUIPO:3000/api` (misma red Wi-Fi) |
 
-Durante el desarrollo de los clientes también puede usarse la API desplegada (ver [07-despliegue.md](07-despliegue.md)), lo que evita ejecutar el backend en cada equipo.
+Los clientes de escritorio y móvil usan la API desplegada si no se define la variable. El cliente web también puede usarla (ver [07-despliegue.md](07-despliegue.md)), lo que evita ejecutar el backend en cada equipo.

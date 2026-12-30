@@ -50,8 +50,9 @@ y filtrado de tareas y la persistencia de horarios.
 Se verificó el acceso al cliente web mediante Google Chrome,
 utilizando la API REST desplegada en Render.
 
-La integración con los clientes de escritorio y móvil
-permanece pendiente de validación.
+En la fecha de validación, los clientes de escritorio
+y móvil no estaban publicados. La integración entre
+los tres se verifica con la prueba de la sección 6.
 
 Resultado: cumplimiento parcial.
 
@@ -203,7 +204,8 @@ Comandos ejecutados durante el desarrollo:
 
 ## 6. Prueba de integración multiplataforma pendiente
 
-Cuando estén disponibles los tres clientes:
+Los tres clientes están publicados desde el 30 de diciembre
+de 2026. Procedimiento de la prueba:
 
 1. Iniciar sesión con la misma cuenta en web,
    escritorio y móvil.

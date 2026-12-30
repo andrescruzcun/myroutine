@@ -28,7 +28,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 | Requisitos | RF-01 |
 
 **Flujo principal**
-1. El visitante selecciona "Crear cuenta".
+1. El visitante selecciona la opción de crear una cuenta.
 2. El sistema muestra el formulario (nombre, correo y contraseña).
 3. El visitante completa los datos y confirma.
 4. El sistema valida los datos, cifra la contraseña y crea la cuenta.
@@ -55,7 +55,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 **Flujos alternos**
 - 2a. Credenciales incorrectas: el sistema muestra un mensaje de error y vuelve al paso 1.
 - 4a. Cierre de sesión: el usuario selecciona "Cerrar sesión"; el cliente elimina el token almacenado y muestra la pantalla de inicio de sesión.
-- 4b. Token expirado: ante una respuesta 401, el cliente elimina el token y solicita iniciar sesión de nuevo.
+- 4b. Token expirado: la API responde 401. El cliente móvil elimina el token y solicita iniciar sesión de nuevo; los clientes web y de escritorio muestran un mensaje de error y el usuario cierra la sesión para volver a ingresar.
 
 ### CU-03 · Crear tarea
 
@@ -90,7 +90,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 
 **Flujo principal**
 1. El usuario selecciona una tarea de la lista.
-2. El sistema muestra el detalle de la tarea.
+2. El sistema muestra los datos de la tarea.
 3. El usuario modifica los datos y confirma.
 4. El sistema valida los datos y guarda los cambios.
 
@@ -131,12 +131,13 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 
 **Flujo principal**
 1. El usuario abre la sección "Rutinas" y selecciona "Nueva rutina".
-2. El usuario indica el nombre, los días de la semana y las tareas que la componen.
-3. El sistema valida y guarda la rutina con sus tareas asociadas.
+2. El usuario indica el nombre y los días de la semana, y el sistema valida y guarda la rutina.
+3. El usuario agrega a la rutina las tareas que la componen (título, descripción, hora y prioridad) y el sistema las guarda asociadas a ella.
 4. En los días indicados, el sistema incluye las tareas de la rutina entre las tareas del día, cada una con su estado de cumplimiento para esa fecha.
 
 **Flujos alternos**
-- 1a. El usuario selecciona una rutina existente para editarla o eliminarla.
+- 1a. El usuario selecciona una rutina existente para editarla o eliminarla. Al eliminarla se eliminan también sus tareas.
+- 3a. El usuario selecciona una tarea de la rutina para editarla o eliminarla; el cambio aplica a todos los días de la rutina.
 
 ### CU-07 · Gestionar horario
 
@@ -148,7 +149,7 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 | Requisitos | RF-05 |
 
 **Flujo principal**
-1. El usuario abre la sección "Horario" y selecciona "Nuevo bloque".
+1. El usuario abre la sección de horarios y selecciona la opción de nuevo bloque.
 2. El usuario indica el día, la hora de inicio, la hora de fin y la actividad.
 3. El sistema valida que la hora de fin sea posterior a la de inicio y guarda el bloque.
 4. El cliente muestra el horario semanal actualizado.
@@ -169,13 +170,14 @@ Las relaciones entre actores y casos de uso se representan en el [diagrama de ca
 
 **Flujo principal**
 1. El cliente obtiene las tareas pendientes del usuario desde la API.
-2. El cliente programa una notificación local 15 minutos antes de la fecha y hora de cada tarea.
-3. El servicio de notificaciones del dispositivo muestra el recordatorio en el momento programado.
-4. El usuario selecciona la notificación y el cliente abre el detalle de la tarea.
+2. El cliente determina el momento del recordatorio, 15 minutos antes de la fecha y hora de cada tarea. El cliente móvil programa las notificaciones de los próximos 7 días; el de escritorio revisa las tareas cada 30 segundos mientras está en ejecución, incluso con la ventana cerrada.
+3. El servicio de notificaciones del dispositivo muestra el recordatorio.
+4. El usuario selecciona la notificación y el cliente muestra la aplicación.
 
 **Flujos alternos**
 - 1a. La tarea no tiene hora: no se programa recordatorio.
-- 2a. La tarea se modifica, se completa o se elimina: el cliente reprograma o cancela la notificación.
+- 2a. La tarea se modifica, se completa o se elimina: el cliente móvil reprograma sus notificaciones al realizar el cambio o al consultar la pantalla de inicio; el de escritorio aplica el cambio en la siguiente revisión.
+- 2b. El usuario cierra la sesión: el cliente deja de emitir recordatorios.
 
 ### CU-09 · Consultar progreso diario
 

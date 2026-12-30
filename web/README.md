@@ -48,8 +48,8 @@ Los archivos estáticos se generan en `dist/`.
 El requisito RF-07, correspondiente a recordatorios locales,
 aplica únicamente a escritorio y móvil.
 
-La gestión de horarios y el filtro por estado se integraron
-en main mediante el Pull Request #15 el 24 de diciembre de 2026.
+El cliente de escritorio reutiliza esta misma interfaz
+(ver [escritorio/README.md](../escritorio/README.md)).
 
 ## Tecnologías utilizadas
 
@@ -80,8 +80,6 @@ en main mediante el Pull Request #15 el 24 de diciembre de 2026.
     │   └── main.tsx
     ├── package.json
     └── vite.config.ts
-
-Horarios.tsx se incorpora mediante el Pull Request #15.
 
 ### Responsabilidades
 
@@ -166,6 +164,8 @@ Consultar docs/07-despliegue.md para obtener más información.
 
 - Se requiere conexión a la API REST.
 - No existe modo de funcionamiento sin conexión.
+- Si el token expira durante el uso, se muestra un mensaje de error
+  y es necesario cerrar la sesión e iniciarla de nuevo.
 - Los recordatorios locales corresponden a escritorio y móvil.
 - No existe integración con calendarios externos.
 - Los bloques de horario deben comenzar y finalizar el mismo día.

@@ -1,6 +1,6 @@
 # Diagrama de paquetes
 
-Vista de desarrollo del modelo 4+1. Presenta la organización del repositorio y la regla de dependencia entre las capas del backend: cada capa depende únicamente de la capa inmediatamente inferior.
+Vista de desarrollo del modelo 4+1. Presenta la organización del repositorio y las dependencias entre los paquetes del backend. Entre capas, el recorrido es `routes` → `controllers` → `services` → `repositories`. Los paquetes `middlewares`, `schemas`, `utils` y `config` son transversales: aportan autenticación, validación, tipos de datos, utilidades y configuración.
 
 ```mermaid
 flowchart TB
@@ -37,14 +37,23 @@ flowchart TB
     ESC -. "«usa» API REST" .-> ROU
     MOV -. "«usa» API REST" .-> ROU
 
+    ESC -. "«incorpora» interfaz compilada" .-> WEB
+
     IDX --> ROU
+    IDX --> MID
     IDX --> CFG
     ROU --> MID
     ROU --> CON
-    MID --> SCH
+    ROU --> SCH
+    MID --> UTI
+    MID --> CFG
     CON --> SER
+    CON --> MID
     SER --> REP
+    SER --> SCH
     SER --> UTI
+    SER --> CFG
+    UTI --> CFG
     REP --> CFG
     CFG --> PRI
     TST -. "«prueba»" .-> IDX

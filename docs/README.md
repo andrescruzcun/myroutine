@@ -10,12 +10,12 @@ Documentación de análisis, diseño, desarrollo y despliegue del sistema.
 | [04-arquitectura.md](04-arquitectura.md) | Modelo 4+1, estilo arquitectónico, estructura modular y decisiones |
 | [05-api.md](05-api.md) | Contrato de la API REST: endpoints, recursos, reglas de negocio y errores |
 | [06-guia-desarrollo.md](06-guia-desarrollo.md) | Ejecución y pruebas de la API en un equipo de desarrollo |
-| [07-despliegue.md](07-despliegue.md) | Despliegue público de la API y la base de datos, operación y límites |
+| [07-despliegue.md](07-despliegue.md) | Despliegue de la API, la base de datos y el cliente web; publicación de ejecutables, operación y límites |
+| [08-pruebas-web.md](08-pruebas-web.md) | Pruebas funcionales y no funcionales del cliente web |
 | [diagramas/](diagramas/) | Diagramas UML y de arquitectura |
+| [Cliente móvil](../movil/docs/arquitectura.md) | Arquitectura interna, [pruebas](../movil/docs/pruebas.md) e [informe de desarrollo](../movil/docs/informe.md) del cliente móvil |
 
 ## Flujo de contribución
 
 1. Cada cambio se desarrolla en una rama creada desde `main` (por ejemplo, `docs/requisitos`).
 2. Los cambios se integran a `main` mediante un Pull Request revisado por el equipo.
-
-- [08. Pruebas y validación del cliente web](08-pruebas-web.md)
